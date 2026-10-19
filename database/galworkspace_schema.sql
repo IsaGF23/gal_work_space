@@ -78,6 +78,7 @@ CREATE TABLE telefonos (
 
     CONSTRAINT fk_telefonos_personas
         FOREIGN KEY (id_persona) REFERENCES personas(id)
+		ON DELETE CASCADE
 );
 
 -- ------------------------------------------------------------
@@ -92,6 +93,7 @@ CREATE TABLE email (
 
     CONSTRAINT fk_email_personas
         FOREIGN KEY (id_persona) REFERENCES personas(id)
+		ON DELETE CASCADE
 );
 
 -- ------------------------------------------------------------
@@ -126,7 +128,8 @@ CREATE TABLE empleado_grupo (
     CONSTRAINT fk_empleado_grupo_empleados
         FOREIGN KEY (id_empleado) REFERENCES empleados(id),
     CONSTRAINT fk_empleado_grupo_grupos
-        FOREIGN KEY (id_grupo) REFERENCES grupos(id),
+        FOREIGN KEY (id_grupo) REFERENCES grupos(id)
+		ON DELETE CASCADE,
     CONSTRAINT uq_empleado_grupo
         UNIQUE (id_grupo, id_empleado)
 );
@@ -174,9 +177,11 @@ CREATE TABLE grupo_tarea (
     update_date     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_grupo_tarea_tareas
-        FOREIGN KEY (id_tarea) REFERENCES tareas(id),
+        FOREIGN KEY (id_tarea) REFERENCES tareas(id)
+		ON DELETE CASCADE,
     CONSTRAINT fk_grupo_tarea_grupos
-        FOREIGN KEY (id_grupo) REFERENCES grupos(id),
+        FOREIGN KEY (id_grupo) REFERENCES grupos(id)
+		ON DELETE CASCADE,
     CONSTRAINT uq_grupo_tarea
         UNIQUE (id_tarea, id_grupo)
 );
@@ -192,7 +197,8 @@ CREATE TABLE tarea_receptor (
     update_date     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_tarea_receptor_tareas
-        FOREIGN KEY (id_tarea) REFERENCES tareas(id),
+        FOREIGN KEY (id_tarea) REFERENCES tareas(id)
+		ON DELETE CASCADE,
     CONSTRAINT fk_tarea_receptor_empleados
         FOREIGN KEY (id_empleado) REFERENCES empleados(id),
     CONSTRAINT uq_tarea_receptor
@@ -227,9 +233,11 @@ CREATE TABLE grupo_mensaje (
     update_date     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_grupo_mensaje_mensajes
-        FOREIGN KEY (id_mensaje) REFERENCES mensajes(id),
+        FOREIGN KEY (id_mensaje) REFERENCES mensajes(id)
+		ON DELETE CASCADE,
     CONSTRAINT fk_grupo_mensaje_grupos
-        FOREIGN KEY (id_grupo) REFERENCES grupos(id),
+        FOREIGN KEY (id_grupo) REFERENCES grupos(id)
+		ON DELETE CASCADE,
     CONSTRAINT uq_grupo_mensaje
         UNIQUE (id_mensaje, id_grupo)
 );
@@ -246,7 +254,8 @@ CREATE TABLE mensaje_receptor (
     update_date     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_mensaje_receptor_mensajes
-        FOREIGN KEY (id_mensaje) REFERENCES mensajes(id),
+        FOREIGN KEY (id_mensaje) REFERENCES mensajes(id)
+		ON DELETE CASCADE,
     CONSTRAINT fk_mensaje_receptor_empleados
         FOREIGN KEY (id_empleado) REFERENCES empleados(id),
     CONSTRAINT uq_mensaje_receptor
@@ -281,9 +290,11 @@ CREATE TABLE grupo_evento (
     update_date     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_grupo_evento_eventos
-        FOREIGN KEY (id_evento) REFERENCES eventos(id),
+        FOREIGN KEY (id_evento) REFERENCES eventos(id)
+		ON DELETE CASCADE,
     CONSTRAINT fk_grupo_evento_grupos
-        FOREIGN KEY (id_grupo) REFERENCES grupos(id),
+        FOREIGN KEY (id_grupo) REFERENCES grupos(id)
+		ON DELETE CASCADE,
     CONSTRAINT uq_grupo_evento
         UNIQUE (id_evento, id_grupo)
 );
@@ -339,6 +350,7 @@ CREATE TABLE turnos (
 
     CONSTRAINT fk_turnos_cuadrantes
         FOREIGN KEY (id_cuadrante) REFERENCES cuadrantes(id)
+		ON DELETE CASCADE
 );
 
 -- ------------------------------------------------------------

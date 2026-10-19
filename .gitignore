@@ -1,1 +1,89 @@
+# ==========================================
+# SECRETOS Y VARIABLES DE ENTORNO
+# ==========================================
 .env
+.env.*
+!.env.example
+
+# Certificados y claves privadas
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==========================================
+# DOCUMENTACIÓN PRIVADA O GENERADA
+# ==========================================
+/doc/
+
+# ==========================================
+# JAVA / MAVEN / SPRING BOOT
+# ==========================================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+*.class
+*.jar
+*.war
+*.ear
+
+hs_err_pid*
+replay_pid*
+
+# Logs
+*.log
+logs/
+
+# ==========================================
+# IDE: INTELLIJ / ECLIPSE / NETBEANS
+# ==========================================
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.nbproject/
+
+# ==========================================
+# VISUAL STUDIO CODE
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ==========================================
+# REACT / NODE.JS
+# ==========================================
+node_modules/
+dist/
+build/
+coverage/
+.npm/
+.eslintcache
+*.tsbuildinfo
+
+# ==========================================
+# DOCKER Y DATOS LOCALES
+# ==========================================
+# No ignorar docker-compose.yml ni Dockerfiles.
+# Ignorar solo datos persistentes locales si están dentro
+# de carpetas del proyecto.
+postgres_data/
+pgadmin_data/
+docker-data/
+
+# ==========================================
+# WINDOWS / SISTEMA OPERATIVO
+# ==========================================
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==========================================
+# ARCHIVOS TEMPORALES Y COPIAS
+# ==========================================
+*.tmp
+*.temp
+*.bak
+*.old
+*~
