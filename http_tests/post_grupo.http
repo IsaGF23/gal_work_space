@@ -4,6 +4,5 @@ Content-Type: application/json
 
 {
   "nombre": "Atención al cliente",
-  "descripcion": "Grupo del departamento de atención al cliente.",
   "empleados": [3, 4, 5]
 }
