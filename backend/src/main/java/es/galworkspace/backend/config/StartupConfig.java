@@ -13,8 +13,8 @@ public class StartupConfig {
         return args -> {
             if (r.findByTipo(TipoGrupo.general).isEmpty()) {
                 Grupo g = new Grupo();
-                g.setNombreGrupo("gr_general");
-                g.setDescripcionGrupo("Grupo general de toda la plantilla.");
+                g.setNombreGrupo("Grupo general");
+                g.setRefGrupo("gr_general");
                 g.setTipo(TipoGrupo.general);
                 r.save(g);
             }

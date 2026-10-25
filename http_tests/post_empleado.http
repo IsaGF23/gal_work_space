@@ -1,20 +1,20 @@
-POST http://localhost:8080/api/email
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkyOTc1NjIzfQ.1QP1qBouAc1ds0JeWv2bjJuM0QgjzE9g3kamXyP9DLg
+POST http://localhost:8080/api/empleados
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkyOTg3NTI3fQ.boxBKwvG8SPrdo7kdNv0gPMic2_ql6MaGst-JdOzkKQ
 Content-Type: application/json
 
 {
-  "nombre": "Laura",
-  "apellido1": "Gómez",
+  "nombre": "Moniroio",
+  "apellido1": "Moniroio",
   "apellido2": "Pérez",
-  "docIdentificacion": "12345678Z",
+  "docIdentificacion": "12346678Z",
   "direccion": "Rúa Real, 10",
   "fechaAlta": "2026-10-25",
   "estado": "activo",
   "sueldo": 1100.00,
-  "foto": "/images/empleados/empleado_31.jpg",
+  "foto": "/images/empleados/empleado_32.jpg",
   "turno": 1,
-  "grupoDepartamento": 33,
+  "grupoDepartamento": 34,
   "rol": "user",
-  "telefono": "+34 600 123 456",
-  "emailContacto": "laura.gomez@gmail.com"
+  "telefono": "+34 600 123 457",
+  "emailContacto": "moniroio.moniroio@gmail.com"
 }

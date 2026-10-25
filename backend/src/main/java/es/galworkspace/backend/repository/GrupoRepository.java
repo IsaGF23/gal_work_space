@@ -9,5 +9,7 @@ public interface GrupoRepository extends JpaRepository<Grupo, Integer> {
 
     Optional<Grupo> findByNombreGrupo(String n);
 
+    Optional<Grupo> findByRefGrupo(String ref);
+
     List<Grupo> findByTipoOrderByIdAsc(TipoGrupo t);
 }

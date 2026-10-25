@@ -7,7 +7,6 @@ import es.galworkspace.backend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
-import java.text.Normalizer;
 
 @Service
 public class GroupService {
@@ -30,7 +29,7 @@ public class GroupService {
     }
 
     private GrupoResponseDTO out(Grupo g) {
-        return new GrupoResponseDTO(g.getId(), g.getNombreGrupo(), g.getDescripcionGrupo(), g.getTipo().name(),
+        return new GrupoResponseDTO(g.getId(), g.getRefGrupo(), g.getNombreGrupo(), g.getTipo().name(),
                 memberships.findByGrupoId(g.getId()).stream().map(x -> x.getEmpleado().getId()).toList());
     }
 
@@ -43,12 +42,15 @@ public class GroupService {
 
     @Transactional
     public GrupoResponseDTO create(GrupoCreateDTO d) {
-        String nombre = normalizedName(d.nombre());
+        String nombre = visibleName(d.nombre());
+        String ref = reference(nombre);
         if (groups.findByNombreGrupo(nombre).isPresent())
             throw ApiException.conflict("El nombre del grupo ya existe.");
+        if (groups.findByRefGrupo(ref).isPresent())
+            throw ApiException.conflict("La referencia del grupo ya existe.");
         Grupo g = new Grupo();
         g.setNombreGrupo(nombre);
-        g.setDescripcionGrupo(d.descripcion());
+        g.setRefGrupo(ref);
         g.setTipo(TipoGrupo.departamento);
         groups.save(g);
         sync(g, d.empleados());
@@ -58,26 +60,29 @@ public class GroupService {
     @Transactional
     public GrupoResponseDTO update(Integer id, GrupoCreateDTO d) {
         Grupo g = findDept(id);
-        String nombre = normalizedName(d.nombre());
+        String nombre = visibleName(d.nombre());
+        String ref = reference(nombre);
         groups.findByNombreGrupo(nombre).filter(other -> !other.getId().equals(id))
                 .ifPresent(other -> { throw ApiException.conflict("El nombre del grupo ya existe."); });
+        groups.findByRefGrupo(ref).filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> { throw ApiException.conflict("La referencia del grupo ya existe."); });
         g.setNombreGrupo(nombre);
-        g.setDescripcionGrupo(d.descripcion());
+        g.setRefGrupo(ref);
         sync(g, d.empleados());
         return out(g);
     }
 
-    private String normalizedName(String value) {
-        String base = Normalizer.normalize(value, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "")
-                .toLowerCase(Locale.ROOT)
-                .replaceFirst("^gr_", "")
-                .replaceAll("[^a-z0-9]+", "_")
-                .replaceAll("^_+|_+$", "");
-        String name = "gr_" + base;
-        if (name.length() > 30)
+    private String visibleName(String value) {
+        return value.trim();
+    }
+
+    private String reference(String name) {
+        String ref = GroupReferenceGenerator.fromName(name);
+        if (ref.length() > 30)
             throw ApiException.bad("El nombre normalizado del grupo no puede superar 30 caracteres.");
-        return name;
+        if (ref.equals("gr_"))
+            throw ApiException.bad("El nombre del grupo debe contener letras o números.");
+        return ref;
     }
 
     private void sync(Grupo g, List<Integer> ids) {

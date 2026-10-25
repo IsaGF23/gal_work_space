@@ -82,15 +82,19 @@ public class EmployeeService {
         mr.save(em);
         Grupo general = gr.findByTipo(TipoGrupo.general).orElseGet(() -> {
             Grupo x = new Grupo();
-            x.setNombreGrupo("gr_general");
-            x.setDescripcionGrupo("Grupo general de toda la plantilla.");
+            x.setNombreGrupo("Grupo general");
+            x.setRefGrupo("gr_general");
             x.setTipo(TipoGrupo.general);
             return gr.save(x);
         });
         add(e, general);
+        String personalName = fullName(p);
+        String personalRef = GroupReferenceGenerator.fromName(personalName);
+        if (personalName.length() > 30 || personalRef.length() > 30)
+            throw ApiException.bad("El nombre del grupo personal no puede superar 30 caracteres.");
         Grupo personal = new Grupo();
-        personal.setNombreGrupo("gr_" + u);
-        personal.setDescripcionGrupo("Grupo personal de " + p.getNombre() + ".");
+        personal.setNombreGrupo(personalName);
+        personal.setRefGrupo(personalRef);
         personal.setTipo(TipoGrupo.personal);
         gr.save(personal);
         add(e, personal);
@@ -113,11 +117,7 @@ public class EmployeeService {
     public EmpleadoResponseDTO update(Integer id, EmpleadoUpdateDTO d) {
         Empleado e = get(id);
         Persona p = e.getPersona();
-        p.setNombre(d.nombre());
-        p.setApellido1(d.apellido1());
-        p.setApellido2(d.apellido2());
         p.setDireccion(d.direccion());
-        e.setFechaAlta(d.fechaAlta());
         e.setEstado(EstadoEmpleado.valueOf(d.estado()));
         e.setSueldo(d.sueldo());
         e.setFoto(d.foto());
@@ -131,10 +131,17 @@ public class EmployeeService {
             em.get(0).setEmail(d.emailContacto());
         Grupo dep = gr.findById(d.grupoDepartamento())
                 .orElseThrow(() -> ApiException.notFound("Departamento no encontrado."));
-        for (var x : new ArrayList<>(egr.findByEmpleadoId(id)))
-            if (x.getGrupo().getTipo() == TipoGrupo.departamento)
-                egr.delete(x);
-        add(e, dep);
+        if (dep.getTipo() != TipoGrupo.departamento)
+            throw ApiException.bad("El grupo indicado no es un departamento.");
+
+        var currentDepartment = egr.findByEmpleadoId(id).stream()
+                .filter(x -> x.getGrupo().getTipo() == TipoGrupo.departamento)
+                .findFirst();
+        if (currentDepartment.isEmpty() || !currentDepartment.get().getGrupo().getId().equals(dep.getId())) {
+            currentDepartment.ifPresent(egr::delete);
+            egr.flush();
+            add(e, dep);
+        }
         return out(e);
     }
 
@@ -154,5 +161,14 @@ public class EmployeeService {
                 tr.findByPersonaId(p.getId()).stream().map(Telefono::getNumero).toList(),
                 mr.findByPersonaId(p.getId()).stream().map(Email::getEmail).toList(),
                 egr.findByEmpleadoId(e.getId()).stream().map(x -> x.getGrupo().getId()).toList());
+    }
+
+    private String fullName(Persona p) {
+        return java.util.stream.Stream.of(p.getNombre(), p.getApellido1(), p.getApellido2())
+                .filter(java.util.Objects::nonNull)
+                .map(String::trim)
+                .filter(x -> !x.isEmpty())
+                .reduce((a, b) -> a + " " + b)
+                .orElseThrow();
     }
 }

@@ -1,0 +1,14 @@
+PUT http://localhost:8080/api/empleados/32
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkyOTg3NTI3fQ.boxBKwvG8SPrdo7kdNv0gPMic2_ql6MaGst-JdOzkKQ
+Content-Type: application/json
+
+{
+  "direccion": "Rúa Real, 10",
+  "estado": "baja",
+  "sueldo": 700.00,
+  "foto": "/images/empleados/empleado_32.jpg",
+  "grupoDepartamento": 34,
+  "rol": "user",
+  "telefono": "+34 600 123 457",
+  "emailContacto": "moniroio.moniroio@gmail.com"
+}
