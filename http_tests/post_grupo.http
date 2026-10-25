@@ -1,0 +1,9 @@
+POST http://localhost:8080/api/grupos
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkyOTc1NjIzfQ.1QP1qBouAc1ds0JeWv2bjJuM0QgjzE9g3kamXyP9DLg
+Content-Type: application/json
+
+{
+  "nombre": "Atención al cliente",
+  "descripcion": "Grupo del departamento de atención al cliente.",
+  "empleados": [3, 4, 5]
+}

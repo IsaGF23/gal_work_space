@@ -34,15 +34,6 @@ replay_pid*
 *.log
 logs/
 
-# ==========================================
-# IDE: INTELLIJ / ECLIPSE / NETBEANS
-# ==========================================
-.idea/
-*.iml
-.classpath
-.project
-.settings/
-.nbproject/
 
 # ==========================================
 # VISUAL STUDIO CODE
