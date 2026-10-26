@@ -8,12 +8,15 @@ import java.time.OffsetDateTime;
 @MappedSuperclass
 @Getter
 @Setter
-public abstract class BaseEntity {
+public abstract class EntidadBase {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
     @Column(name = "creation_date", insertable = false, updatable = false)
     private OffsetDateTime creationDate;
+    
     @Column(name = "update_date", insertable = false, updatable = false)
     private OffsetDateTime updateDate;
 }

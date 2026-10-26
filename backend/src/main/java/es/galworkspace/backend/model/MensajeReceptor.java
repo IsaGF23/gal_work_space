@@ -9,7 +9,7 @@ import java.time.OffsetDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class MensajeReceptor extends BaseEntity {
+public class MensajeReceptor extends EntidadBase {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_mensaje", nullable = false)
     private Mensaje mensaje;

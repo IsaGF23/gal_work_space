@@ -1,20 +1,20 @@
 POST http://localhost:8080/api/empleados
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkyOTg3NTI3fQ.boxBKwvG8SPrdo7kdNv0gPMic2_ql6MaGst-JdOzkKQ
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDY3MzAzfQ.AiTrQ5C08A76-qPCRfCaWiUdTMpHq4Lii0ZL9YPcNq8
 Content-Type: application/json
 
 {
-  "nombre": "Moniroio",
-  "apellido1": "Moniroio",
+  "nombre": "rety",
+  "apellido1": "rety",
   "apellido2": "Pérez",
-  "docIdentificacion": "12346678Z",
+  "docIdentificacion": "12346178Z",
   "direccion": "Rúa Real, 10",
   "fechaAlta": "2026-10-25",
   "estado": "activo",
   "sueldo": 1100.00,
-  "foto": "/images/empleados/empleado_32.jpg",
+  "foto": "/images/empleados/empleado_33.jpg",
   "turno": 1,
   "grupoDepartamento": 34,
   "rol": "user",
   "telefono": "+34 600 123 457",
-  "emailContacto": "moniroio.moniroio@gmail.com"
+  "emailContacto": "rety.rety@gmail.com"
 }

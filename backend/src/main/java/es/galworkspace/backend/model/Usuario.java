@@ -8,7 +8,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Usuario extends BaseEntity {
+public class Usuario extends EntidadBase {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_empleado", nullable = false, unique = true)
     private Empleado empleado;

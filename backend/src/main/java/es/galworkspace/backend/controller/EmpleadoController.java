@@ -12,9 +12,9 @@ import java.util.*;
 @RequestMapping("/api/empleados")
 @PreAuthorize("hasRole('ADMIN')")
 class EmpleadoController {
-    final EmployeeService s;
+    final EmpleadoService s;
 
-    EmpleadoController(EmployeeService x) {
+    EmpleadoController(EmpleadoService x) {
         s = x;
     }
 

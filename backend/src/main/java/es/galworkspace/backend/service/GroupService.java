@@ -2,23 +2,22 @@ package es.galworkspace.backend.service;
 
 import es.galworkspace.backend.dto.grupos.*;
 import es.galworkspace.backend.exception.ApiException;
+import es.galworkspace.backend.mapper.GrupoMapper;
 import es.galworkspace.backend.model.*;
 import es.galworkspace.backend.repository.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor
 public class GroupService {
-    final GrupoRepository groups;
-    final EmpleadoRepository employees;
-    final EmpleadoGrupoRepository memberships;
 
-    public GroupService(GrupoRepository g, EmpleadoRepository e, EmpleadoGrupoRepository m) {
-        groups = g;
-        employees = e;
-        memberships = m;
-    }
+    private final GrupoRepository groups;
+    private final EmpleadoRepository employees;
+    private final EmpleadoGrupoRepository memberships;
+    private final GrupoMapper grupoMapper;
 
     public List<GrupoResponseDTO> list() {
         return groups.findByTipoOrderByIdAsc(TipoGrupo.departamento).stream().map(this::out).toList();
@@ -29,8 +28,12 @@ public class GroupService {
     }
 
     private GrupoResponseDTO out(Grupo g) {
-        return new GrupoResponseDTO(g.getId(), g.getRefGrupo(), g.getNombreGrupo(), g.getTipo().name(),
-                memberships.findByGrupoId(g.getId()).stream().map(x -> x.getEmpleado().getId()).toList());
+        List<Integer> empleadosIds = memberships.findByGrupoId(g.getId())
+                .stream()
+                .map(m -> m.getEmpleado().getId())
+                .toList();
+
+        return grupoMapper.toDTO(g, empleadosIds);
     }
 
     private Grupo findDept(Integer id) {
@@ -44,16 +47,18 @@ public class GroupService {
     public GrupoResponseDTO create(GrupoCreateDTO d) {
         String nombre = visibleName(d.nombre());
         String ref = reference(nombre);
+
         if (groups.findByNombreGrupo(nombre).isPresent())
             throw ApiException.conflict("El nombre del grupo ya existe.");
+
         if (groups.findByRefGrupo(ref).isPresent())
             throw ApiException.conflict("La referencia del grupo ya existe.");
-        Grupo g = new Grupo();
-        g.setNombreGrupo(nombre);
-        g.setRefGrupo(ref);
-        g.setTipo(TipoGrupo.departamento);
+
+        Grupo g = grupoMapper.toEntity(d, ref);
+
         groups.save(g);
         sync(g, d.empleados());
+
         return out(g);
     }
 

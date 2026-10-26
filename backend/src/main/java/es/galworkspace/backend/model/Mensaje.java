@@ -8,7 +8,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Mensaje extends BaseEntity {
+public class Mensaje extends EntidadBase {
     @Column(nullable = false, length = 40)
     private String titulo;
     @Column(nullable = false, length = 250)

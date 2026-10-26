@@ -8,7 +8,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Persona extends BaseEntity {
+public class Persona extends EntidadBase {
     @Column(nullable = false, length = 50)
     private String nombre;
     @Column(nullable = false, length = 50)

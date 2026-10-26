@@ -9,7 +9,7 @@ import java.time.OffsetDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Evento extends BaseEntity {
+public class Evento extends EntidadBase {
     @Column(name = "descripcion_fecha_evento", length = 40)
     private String descripcionFechaEvento;
     @Column(name = "fecha_limite", nullable = false)

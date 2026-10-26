@@ -1,0 +1,40 @@
+package es.galworkspace.backend.mapper;
+
+import java.util.List;
+import org.springframework.stereotype.Component;
+import es.galworkspace.backend.dto.grupos.GrupoCreateDTO;
+import es.galworkspace.backend.dto.grupos.GrupoResponseDTO;
+import es.galworkspace.backend.model.Grupo;
+import es.galworkspace.backend.model.TipoGrupo;
+
+@Component
+public class GrupoMapper {
+
+    public GrupoResponseDTO toDTO(Grupo grupo, List<Integer> empleadosIds) {
+
+        if (grupo == null) {
+            return null;
+        }
+
+        return new GrupoResponseDTO(
+                grupo.getId(),
+                grupo.getRefGrupo(),
+                grupo.getNombreGrupo(),
+                grupo.getTipo().name(),
+                empleadosIds
+        );
+    }
+
+    public Grupo toEntity(GrupoCreateDTO dto, String ref) {
+
+        if (dto == null) {
+            return null;
+        }
+
+        return Grupo.builder()
+                .nombreGrupo(dto.nombre().trim())
+                .refGrupo(ref)
+                .tipo(TipoGrupo.departamento)
+                .build();
+    }
+}

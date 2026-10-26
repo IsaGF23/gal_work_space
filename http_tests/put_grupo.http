@@ -1,0 +1,8 @@
+PUT http://localhost:8080/api/grupos/40
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDY3MzAzfQ.AiTrQ5C08A76-qPCRfCaWiUdTMpHq4Lii0ZL9YPcNq8
+Content-Type: application/json
+
+{
+  "nombre": "Atención bestias",
+  "empleados": [3, 4, 5]
+}

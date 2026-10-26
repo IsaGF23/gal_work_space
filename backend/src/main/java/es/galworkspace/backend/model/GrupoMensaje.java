@@ -8,7 +8,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-public class GrupoMensaje extends BaseEntity {
+public class GrupoMensaje extends EntidadBase {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_mensaje", nullable = false)
     private Mensaje mensaje;

@@ -1,5 +1,5 @@
-PATCH http://localhost:8080/api/empleados/5/estado
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDQxODg3fQ.5yotObDEpwveRu6Y2dUhwrolFOBI0OYszAXA_wdV1XA
+PATCH http://localhost:8080/api/empleados/6/estado
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDY3MzAzfQ.AiTrQ5C08A76-qPCRfCaWiUdTMpHq4Lii0ZL9YPcNq8
 Content-Type: application/json
 
 {

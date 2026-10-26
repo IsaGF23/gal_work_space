@@ -2,35 +2,29 @@ package es.galworkspace.backend.service;
 
 import es.galworkspace.backend.dto.empleados.*;
 import es.galworkspace.backend.exception.ApiException;
+import es.galworkspace.backend.mapper.EmpleadoMapper;
 import es.galworkspace.backend.model.*;
 import es.galworkspace.backend.repository.*;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 @Service
-public class EmployeeService {
-    final EmpleadoRepository er;
-    final PersonaRepository pr;
-    final UsuarioRepository ur;
-    final TelefonoRepository tr;
-    final EmailRepository mr;
-    final GrupoRepository gr;
-    final EmpleadoGrupoRepository egr;
-    final PasswordEncoder pe;
+@RequiredArgsConstructor
+public class EmpleadoService {
 
-    public EmployeeService(EmpleadoRepository e, PersonaRepository p, UsuarioRepository u, TelefonoRepository t,
-            EmailRepository m, GrupoRepository g, EmpleadoGrupoRepository x, PasswordEncoder q) {
-        er = e;
-        pr = p;
-        ur = u;
-        tr = t;
-        mr = m;
-        gr = g;
-        egr = x;
-        pe = q;
-    }
+    private final EmpleadoRepository er;
+    private final PersonaRepository pr;
+    private final UsuarioRepository ur;
+    private final TelefonoRepository tr;
+    private final EmailRepository mr;
+    private final GrupoRepository gr;
+    private final EmpleadoGrupoRepository egr;
+    private final PasswordEncoder pe;
+    private final EmpleadoMapper empleadoMapper;
 
     public List<EmpleadoResponseDTO> list() {
         return er.findAllByOrderByIdAsc().stream().map(this::out).toList();
@@ -53,12 +47,7 @@ public class EmployeeService {
         p.setDocIdentificacion(d.docIdentificacion());
         p.setDireccion(d.direccion());
         pr.save(p);
-        Empleado e = new Empleado();
-        e.setPersona(p);
-        e.setFechaAlta(d.fechaAlta());
-        e.setEstado(EstadoEmpleado.valueOf(d.estado()));
-        e.setSueldo(d.sueldo());
-        e.setFoto(d.foto());
+        Empleado e = empleadoMapper.toEntity(p, d);
         er.save(e);
         String base = (d.nombre() + "_" + d.apellido1()).toLowerCase().replaceAll("[^a-z0-9_]", "");
         String u = base;
@@ -150,18 +139,42 @@ public class EmployeeService {
         get(id).setEstado(EstadoEmpleado.valueOf(d.estado()));
     }
 
+
     private EmpleadoResponseDTO out(Empleado e) {
         Persona p = e.getPersona();
-        Usuario u = ur.findAll().stream().filter(x -> x.getEmpleado().getId().equals(e.getId())).findFirst()
+
+        Usuario u = ur.findAll().stream()
+                .filter(x -> x.getEmpleado().getId().equals(e.getId()))
+                .findFirst()
                 .orElse(null);
-        return new EmpleadoResponseDTO(e.getId(), p.getId(), p.getNombre(), p.getApellido1(), p.getApellido2(),
-                p.getDocIdentificacion(), p.getDireccion(), e.getFechaAlta(), e.getEstado().name(), e.getSueldo(),
-                e.getFoto(), u == null ? null : u.getId(), u == null ? null : u.getUsername(),
-                u == null ? null : u.getEmailAcceso(), u == null ? null : u.getRol().name(),
-                tr.findByPersonaId(p.getId()).stream().map(Telefono::getNumero).toList(),
-                mr.findByPersonaId(p.getId()).stream().map(Email::getEmail).toList(),
-                egr.findByEmpleadoId(e.getId()).stream().map(x -> x.getGrupo().getId()).toList());
+
+        List<String> telefonos = tr.findByPersonaId(p.getId())
+                .stream()
+                .map(Telefono::getNumero)
+                .toList();
+
+        List<String> emails = mr.findByPersonaId(p.getId())
+                .stream()
+                .map(Email::getEmail)
+                .toList();
+
+        List<Integer> grupos = egr.findByEmpleadoId(e.getId())
+                .stream()
+                .map(x -> x.getGrupo().getId())
+                .toList();
+
+        return empleadoMapper.toDTO(
+                e,
+                u == null ? null : u.getId(),
+                u == null ? null : u.getUsername(),
+                u == null ? null : u.getEmailAcceso(),
+                u == null ? null : u.getRol().name(),
+                telefonos,
+                emails,
+                grupos
+        );
     }
+
 
     private String fullName(Persona p) {
         return java.util.stream.Stream.of(p.getNombre(), p.getApellido1(), p.getApellido2())

@@ -9,7 +9,7 @@ import java.time.OffsetDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Tarea extends BaseEntity {
+public class Tarea extends EntidadBase {
     @Column(nullable = false, length = 40)
     private String titulo;
     @Column(nullable = false, length = 250)
