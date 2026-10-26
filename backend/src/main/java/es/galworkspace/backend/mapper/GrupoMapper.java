@@ -16,13 +16,13 @@ public class GrupoMapper {
             return null;
         }
 
-        return new GrupoResponseDTO(
-                grupo.getId(),
-                grupo.getRefGrupo(),
-                grupo.getNombreGrupo(),
-                grupo.getTipo().name(),
-                empleadosIds
-        );
+        return GrupoResponseDTO.builder()
+                .id(grupo.getId())
+                .refGrupo(grupo.getRefGrupo())
+                .nombre(grupo.getNombreGrupo())
+                .tipo(grupo.getTipo().name())
+                .empleados(empleadosIds)
+                .build();
     }
 
     public Grupo toEntity(GrupoCreateDTO dto, String ref) {

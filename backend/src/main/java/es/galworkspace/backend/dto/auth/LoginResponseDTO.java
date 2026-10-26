@@ -1,6 +1,5 @@
 package es.galworkspace.backend.dto.auth;
 
-
 public record LoginResponseDTO(
     String token, 
     Integer usuarioId, 

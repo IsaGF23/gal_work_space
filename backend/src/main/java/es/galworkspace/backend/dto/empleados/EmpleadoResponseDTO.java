@@ -3,6 +3,9 @@ package es.galworkspace.backend.dto.empleados;
 import java.time.LocalDate;
 import java.util.List;
 
+import lombok.Builder;
+
+@Builder
 public record EmpleadoResponseDTO(
         Integer id, 
         Integer personaId, 

@@ -29,26 +29,26 @@ public class EmpleadoMapper {
 
         Persona persona = empleado.getPersona();
 
-        return new EmpleadoResponseDTO(
-                empleado.getId(),
-                persona.getId(),
-                persona.getNombre(),
-                persona.getApellido1(),
-                persona.getApellido2(),
-                persona.getDocIdentificacion(),
-                persona.getDireccion(),
-                empleado.getFechaAlta(),
-                empleado.getEstado().name(),
-                empleado.getSueldo(),
-                empleado.getFoto(),
-                usuarioId,
-                username,
-                emailAcceso,
-                rol,
-                telefonos,
-                emails,
-                grupos
-        );
+        return EmpleadoResponseDTO.builder()
+                .id(empleado.getId())
+                .personaId(persona.getId())
+                .nombre(persona.getNombre())
+                .apellido1(persona.getApellido1())
+                .apellido2(persona.getApellido2())
+                .docIdentificacion(persona.getDocIdentificacion())
+                .direccion(persona.getDireccion())
+                .fechaAlta(empleado.getFechaAlta())
+                .estado(empleado.getEstado().name())
+                .sueldo(empleado.getSueldo())
+                .foto(empleado.getFoto())
+                .usuarioId(usuarioId)
+                .username(username)
+                .emailAcceso(emailAcceso)
+                .rol(rol)
+                .telefonos(telefonos)
+                .emails(emails)
+                .grupos(grupos)
+                .build();
     }
 
     public Empleado toEntity(Persona persona, EmpleadoCreateDTO dto) {
