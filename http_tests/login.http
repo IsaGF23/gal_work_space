@@ -2,6 +2,6 @@ POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 {
-  "email_acceso": "ana_paz@gws.es",
+  "email_acceso": "marta_lago@gws.es",
   "password": "1234"
 }
