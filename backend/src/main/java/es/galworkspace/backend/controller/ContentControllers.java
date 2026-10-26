@@ -1,6 +1,6 @@
 package es.galworkspace.backend.controller;
 
-import es.galworkspace.backend.dto.Dtos.*;
+import es.galworkspace.backend.dto.contenidos.*;
 import es.galworkspace.backend.service.ContentService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

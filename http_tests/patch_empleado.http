@@ -1,7 +1,7 @@
-PATCH http://localhost:8080/api/empleados/31/estado
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkyOTg1NDk4fQ.tRdCT_ZZ878lL95FBJcLfxVZUUjmwJ4Wz5_GFTAS67A
+PATCH http://localhost:8080/api/empleados/5/estado
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDQxODg3fQ.5yotObDEpwveRu6Y2dUhwrolFOBI0OYszAXA_wdV1XA
 Content-Type: application/json
 
 {
-  "estado": "baja"
+  "estado": "vacaciones"
 }

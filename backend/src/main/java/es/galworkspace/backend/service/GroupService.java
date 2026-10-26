@@ -1,6 +1,6 @@
 package es.galworkspace.backend.service;
 
-import es.galworkspace.backend.dto.Dtos.*;
+import es.galworkspace.backend.dto.grupos.*;
 import es.galworkspace.backend.exception.ApiException;
 import es.galworkspace.backend.model.*;
 import es.galworkspace.backend.repository.*;

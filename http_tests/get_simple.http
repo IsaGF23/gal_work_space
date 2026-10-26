@@ -1,2 +1,2 @@
-GET http://localhost:8080/api/empleados/31
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkyOTg3NTI3fQ.boxBKwvG8SPrdo7kdNv0gPMic2_ql6MaGst-JdOzkKQ
+GET http://localhost:8080/api/empleados/5
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDQxODg3fQ.5yotObDEpwveRu6Y2dUhwrolFOBI0OYszAXA_wdV1XA

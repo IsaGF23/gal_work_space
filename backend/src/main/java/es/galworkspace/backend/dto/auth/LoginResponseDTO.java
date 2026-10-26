@@ -1,0 +1,11 @@
+package es.galworkspace.backend.dto.auth;
+
+
+public record LoginResponseDTO(
+    String token, 
+    Integer usuarioId, 
+    String username, 
+    String rol, 
+    Integer empleadoId,
+    String nombreCompleto) {
+}

@@ -1,6 +1,7 @@
 package es.galworkspace.backend.controller;
 
-import es.galworkspace.backend.dto.Dtos.*;
+import es.galworkspace.backend.dto.empleados.*;
+import es.galworkspace.backend.dto.grupos.*;
 import es.galworkspace.backend.service.*;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
