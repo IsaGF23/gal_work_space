@@ -9,9 +9,11 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 public class Email extends EntidadBase {
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_persona", nullable = false)
     private Persona persona;
+    
     @Column(nullable = false, length = 50, unique = true)
     private String email;
 }

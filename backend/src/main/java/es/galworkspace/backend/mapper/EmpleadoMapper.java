@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import es.galworkspace.backend.dto.empleados.EmpleadoCreateDTO;
 import es.galworkspace.backend.dto.empleados.EmpleadoResponseDTO;
+import es.galworkspace.backend.dto.empleados.EmpleadoUpdateDTO;
 import es.galworkspace.backend.model.Empleado;
 import es.galworkspace.backend.model.EstadoEmpleado;
 import es.galworkspace.backend.model.Persona;
@@ -65,5 +66,19 @@ public class EmpleadoMapper {
                 .foto(dto.foto())
                 .turno(dto.turno())
                 .build();
+    }
+
+    public void updateEntity(Empleado empleado, EmpleadoUpdateDTO dto) {
+
+        if (empleado == null || dto == null) {
+            return;
+        }
+
+        empleado.setEstado(
+                EstadoEmpleado.valueOf(dto.estado())
+        );
+
+        empleado.setSueldo(dto.sueldo());
+        empleado.setFoto(dto.foto());
     }
 }

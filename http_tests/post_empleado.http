@@ -1,20 +1,20 @@
 POST http://localhost:8080/api/empleados
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDY3MzAzfQ.AiTrQ5C08A76-qPCRfCaWiUdTMpHq4Lii0ZL9YPcNq8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMTYwNzIxfQ.Ja9vy6SPXoIKZFUKpMBgturnVSICebMKTbNyuDbPGSI
 Content-Type: application/json
 
 {
-  "nombre": "rety",
-  "apellido1": "rety",
+  "nombre": "frfrfr",
+  "apellido1": "frfrfr",
   "apellido2": "Pérez",
-  "docIdentificacion": "12346178Z",
+  "docIdentificacion": "12346173Z",
   "direccion": "Rúa Real, 10",
   "fechaAlta": "2026-10-25",
   "estado": "activo",
   "sueldo": 1100.00,
-  "foto": "/images/empleados/empleado_33.jpg",
+  "foto": "/images/empleados/empleado_34.jpg",
   "turno": 1,
   "grupoDepartamento": 34,
   "rol": "user",
   "telefono": "+34 600 123 457",
-  "emailContacto": "rety.rety@gmail.com"
+  "emailContacto": "dfd.dfdfd@gmail.com"
 }

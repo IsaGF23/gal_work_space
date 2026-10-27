@@ -82,7 +82,7 @@ public class GroupService {
     }
 
     private String reference(String name) {
-        String ref = GroupReferenceGenerator.fromName(name);
+        String ref = GeneradorReferenciaGrupo.fromName(name);
         if (ref.length() > 30)
             throw ApiException.bad("El nombre normalizado del grupo no puede superar 30 caracteres.");
         if (ref.equals("gr_"))

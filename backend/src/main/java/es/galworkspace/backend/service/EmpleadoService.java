@@ -11,6 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -26,20 +28,25 @@ public class EmpleadoService {
     private final PasswordEncoder pe;
     private final EmpleadoMapper empleadoMapper;
 
-    public List<EmpleadoResponseDTO> list() {
-        return er.findAllByOrderByIdAsc().stream().map(this::out).toList();
+    @Transactional(readOnly = true)
+    public List<EmpleadoResponseDTO> obtenerEmpleados() {
+        return er.findAllByOrderByIdAsc()
+                .stream()
+                .map(this::construirRespuestaEmpleado)
+                .toList();
     }
 
-    public Empleado get(Integer id) {
+    public Empleado obtenerEmpleado(Integer id) {
         return er.findById(id).orElseThrow(() -> ApiException.notFound("Empleado no encontrado."));
     }
 
-    public EmpleadoResponseDTO one(Integer id) {
-        return out(get(id));
+    @Transactional(readOnly = true)
+    public EmpleadoResponseDTO getEmpleadoResponseDTO(Integer id) {
+        return construirRespuestaEmpleado(obtenerEmpleado(id));
     }
 
     @Transactional
-    public EmpleadoResponseDTO create(EmpleadoCreateDTO d) {
+    public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO d) {
         Persona p = new Persona();
         p.setNombre(d.nombre());
         p.setApellido1(d.apellido1());
@@ -76,9 +83,9 @@ public class EmpleadoService {
             x.setTipo(TipoGrupo.general);
             return gr.save(x);
         });
-        add(e, general);
-        String personalName = fullName(p);
-        String personalRef = GroupReferenceGenerator.fromName(personalName);
+        asociarEmpleadoAGrupo(e, general);
+        String personalName = obtenerNombreCompleto(p);
+        String personalRef = GeneradorReferenciaGrupo.fromName(personalName);
         if (personalName.length() > 30 || personalRef.length() > 30)
             throw ApiException.bad("El nombre del grupo personal no puede superar 30 caracteres.");
         Grupo personal = new Grupo();
@@ -86,16 +93,16 @@ public class EmpleadoService {
         personal.setRefGrupo(personalRef);
         personal.setTipo(TipoGrupo.personal);
         gr.save(personal);
-        add(e, personal);
+        asociarEmpleadoAGrupo(e, personal);
         Grupo dep = gr.findById(d.grupoDepartamento())
                 .orElseThrow(() -> ApiException.notFound("Departamento no encontrado."));
         if (dep.getTipo() != TipoGrupo.departamento)
             throw ApiException.bad("El grupo indicado no es un departamento.");
-        add(e, dep);
-        return out(e);
+        asociarEmpleadoAGrupo(e, dep);
+        return construirRespuestaEmpleado(e);
     }
 
-    private void add(Empleado e, Grupo g) {
+    private void asociarEmpleadoAGrupo(Empleado e, Grupo g) {
         var x = new EmpleadoGrupo();
         x.setEmpleado(e);
         x.setGrupo(g);
@@ -103,14 +110,17 @@ public class EmpleadoService {
     }
 
     @Transactional
-    public EmpleadoResponseDTO update(Integer id, EmpleadoUpdateDTO d) {
-        Empleado e = get(id);
+    public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO d) {
+        Empleado e = obtenerEmpleado(id);
         Persona p = e.getPersona();
         p.setDireccion(d.direccion());
-        e.setEstado(EstadoEmpleado.valueOf(d.estado()));
-        e.setSueldo(d.sueldo());
-        e.setFoto(d.foto());
-        Usuario u = ur.findAll().stream().filter(x -> x.getEmpleado().getId().equals(id)).findFirst().orElseThrow();
+        empleadoMapper.updateEntity(e, d);
+
+        Usuario u = ur.findByEmpleadoId(id)
+            .orElseThrow(() ->
+                ApiException.notFound("Usuario del empleado no encontrado.")
+            );
+
         u.setRol(Rol.valueOf(d.rol()));
         var tel = tr.findByPersonaId(p.getId());
         if (!tel.isEmpty())
@@ -129,33 +139,33 @@ public class EmpleadoService {
         if (currentDepartment.isEmpty() || !currentDepartment.get().getGrupo().getId().equals(dep.getId())) {
             currentDepartment.ifPresent(egr::delete);
             egr.flush();
-            add(e, dep);
+            asociarEmpleadoAGrupo(e, dep);
         }
-        return out(e);
+        return construirRespuestaEmpleado(e);
     }
 
     @Transactional
-    public void state(Integer id, EstadoDTO d) {
-        get(id).setEstado(EstadoEmpleado.valueOf(d.estado()));
+    public void modificarEstado(Integer id, EstadoDTO d) {
+        obtenerEmpleado(id).setEstado(EstadoEmpleado.valueOf(d.estado()));
     }
 
 
-    private EmpleadoResponseDTO out(Empleado e) {
+    private EmpleadoResponseDTO construirRespuestaEmpleado(Empleado e) {
         Persona p = e.getPersona();
 
-        Usuario u = ur.findAll().stream()
-                .filter(x -> x.getEmpleado().getId().equals(e.getId()))
-                .findFirst()
-                .orElse(null);
+        Usuario u = ur.findByEmpleadoId(e.getId())
+                .orElseThrow(() ->
+                    ApiException.notFound("Usuario del empleado no encontrado.")
+                );
 
         List<String> telefonos = tr.findByPersonaId(p.getId())
                 .stream()
-                .map(Telefono::getNumero)
+                .map(t -> t.getNumero())
                 .toList();
 
         List<String> emails = mr.findByPersonaId(p.getId())
                 .stream()
-                .map(Email::getEmail)
+                .map(m -> m.getEmail())
                 .toList();
 
         List<Integer> grupos = egr.findByEmpleadoId(e.getId())
@@ -164,24 +174,23 @@ public class EmpleadoService {
                 .toList();
 
         return empleadoMapper.toDTO(
-                e,
-                u == null ? null : u.getId(),
-                u == null ? null : u.getUsername(),
-                u == null ? null : u.getEmailAcceso(),
-                u == null ? null : u.getRol().name(),
-                telefonos,
-                emails,
-                grupos
+            e,
+            u.getId(),
+            u.getUsername(),
+            u.getEmailAcceso(),
+            u.getRol().name(),
+            telefonos,
+            emails,
+            grupos
         );
     }
 
 
-    private String fullName(Persona p) {
-        return java.util.stream.Stream.of(p.getNombre(), p.getApellido1(), p.getApellido2())
-                .filter(java.util.Objects::nonNull)
-                .map(String::trim)
-                .filter(x -> !x.isEmpty())
-                .reduce((a, b) -> a + " " + b)
-                .orElseThrow();
+    private String obtenerNombreCompleto(Persona p) {
+        return Stream.of(p.getNombre(), p.getApellido1(), p.getApellido2())
+                .filter(Objects::nonNull)
+                .map(s -> s.trim())
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.joining(" "));
     }
 }

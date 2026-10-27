@@ -1,48 +1,45 @@
 package es.galworkspace.backend.controller;
 
 import es.galworkspace.backend.dto.empleados.*;
-import es.galworkspace.backend.service.*;
+import es.galworkspace.backend.service.EmpleadoService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/empleados")
 @PreAuthorize("hasRole('ADMIN')")
+@RequiredArgsConstructor
 class EmpleadoController {
-    final EmpleadoService s;
 
-    EmpleadoController(EmpleadoService x) {
-        s = x;
-    }
+    private final EmpleadoService s;
 
     @GetMapping
-    @Transactional(readOnly = true)
-    public List<EmpleadoResponseDTO> list() {
-        return s.list();
+    public List<EmpleadoResponseDTO> listarEmpelados() {
+        return s.obtenerEmpleados();
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
-    public EmpleadoResponseDTO get(@PathVariable Integer id) {
-        return s.one(id);
+    public EmpleadoResponseDTO getEmpleado(@PathVariable Integer id) {
+        return s.getEmpleadoResponseDTO(id);
     }
 
     @PostMapping
     public EmpleadoResponseDTO create(@Valid @RequestBody EmpleadoCreateDTO d) {
-        return s.create(d);
+        return s.crearEmpleado(d);
     }
 
     @PutMapping("/{id}")
-    public EmpleadoResponseDTO update(@PathVariable Integer id, @Valid @RequestBody EmpleadoUpdateDTO d) {
-        return s.update(id, d);
+    public EmpleadoResponseDTO updateEmpleado(@PathVariable Integer id, @Valid @RequestBody EmpleadoUpdateDTO d) {
+        return s.actualizarEmpleado(id, d);
     }
 
     @PatchMapping("/{id}/estado")
-    public void state(@PathVariable Integer id, @Valid @RequestBody EstadoDTO d) {
-        s.state(id, d);
+    public void updateEstado(@PathVariable Integer id, @Valid @RequestBody EstadoDTO d) {
+        s.modificarEstado(id, d);
     }
 
 }

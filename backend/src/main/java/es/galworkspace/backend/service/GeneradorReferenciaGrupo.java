@@ -3,8 +3,9 @@ package es.galworkspace.backend.service;
 import java.text.Normalizer;
 import java.util.Locale;
 
-final class GroupReferenceGenerator {
-    private GroupReferenceGenerator() {
+final class GeneradorReferenciaGrupo {
+    
+    private GeneradorReferenciaGrupo() {
     }
 
     static String fromName(String name) {

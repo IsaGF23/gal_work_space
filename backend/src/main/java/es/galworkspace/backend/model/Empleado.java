@@ -2,6 +2,7 @@ package es.galworkspace.backend.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -25,7 +26,7 @@ public class Empleado extends EntidadBase {
     private EstadoEmpleado estado;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private java.math.BigDecimal sueldo;
+    private BigDecimal sueldo;
 
     @Column(length = 50)
     private String foto;
