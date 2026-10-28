@@ -1,12 +1,12 @@
 POST http://localhost:8080/api/empleados
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMTYwNzIxfQ.Ja9vy6SPXoIKZFUKpMBgturnVSICebMKTbNyuDbPGSI
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMjExMDU1fQ.3BQo-Q5XXq-JdrTGXR9RiX6dQK_7iGDEIEez6AI19dk
 Content-Type: application/json
 
 {
-  "nombre": "frfrfr",
-  "apellido1": "frfrfr",
+  "nombre": "uuiui",
+  "apellido1": "uiuiu",
   "apellido2": "Pérez",
-  "docIdentificacion": "12346173Z",
+  "docIdentificacion": "12146173Z",
   "direccion": "Rúa Real, 10",
   "fechaAlta": "2026-10-25",
   "estado": "activo",
@@ -16,5 +16,5 @@ Content-Type: application/json
   "grupoDepartamento": 34,
   "rol": "user",
   "telefono": "+34 600 123 457",
-  "emailContacto": "dfd.dfdfd@gmail.com"
+  "emailContacto": "uidfd.ui@gmail.com"
 }

@@ -68,7 +68,7 @@ public class EmpleadoMapper {
                 .build();
     }
 
-    public void updateEntity(Empleado empleado, EmpleadoUpdateDTO dto) {
+    public void actualizarEntidad(Empleado empleado, EmpleadoUpdateDTO dto) {
 
         if (empleado == null || dto == null) {
             return;

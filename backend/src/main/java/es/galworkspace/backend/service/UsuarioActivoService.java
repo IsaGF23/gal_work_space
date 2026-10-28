@@ -7,10 +7,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 @Component
-public class CurrentUser {
+public class UsuarioActivoService {
     private final UsuarioRepository repo;
 
-    public CurrentUser(UsuarioRepository r) {
+    public UsuarioActivoService(UsuarioRepository r) {
         repo = r;
     }
 

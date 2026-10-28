@@ -11,7 +11,7 @@ import java.util.*;
 
 @Service
 public class ContentService {
-    final CurrentUser current;
+    final UsuarioActivoService current;
     final GrupoRepository gr;
     final EmpleadoGrupoRepository egr;
     final MensajeRepository mr;
@@ -22,11 +22,11 @@ public class ContentService {
     final TareaReceptorRepository tir;
     final EventoRepository er;
     final GrupoEventoRepository ger;
-    final GroupService gs;
+    final GrupoService gs;
 
-    public ContentService(CurrentUser c, GrupoRepository g, EmpleadoGrupoRepository x, MensajeRepository m,
+    public ContentService(UsuarioActivoService c, GrupoRepository g, EmpleadoGrupoRepository x, MensajeRepository m,
             GrupoMensajeRepository gm, MensajeReceptorRepository r, TareaRepository t, GrupoTareaRepository gt,
-            TareaReceptorRepository ti, EventoRepository e, GrupoEventoRepository ge, GroupService z) {
+            TareaReceptorRepository ti, EventoRepository e, GrupoEventoRepository ge, GrupoService z) {
         current = c;
         gr = g;
         egr = x;
@@ -46,7 +46,7 @@ public class ContentService {
             throw ApiException.bad("Debe indicar destinatarios.");
         Set<Integer> ids = new LinkedHashSet<>();
         if (d.paraGeneral())
-            ids.add(gs.general().getId());
+            ids.add(gs.obtenerGrupoGeneral().getId());
         if (d.gruposDepartamento() != null)
             for (Integer i : d.gruposDepartamento()) {
                 Grupo g = gr.findById(i).orElseThrow(() -> ApiException.notFound("Grupo no encontrado."));
@@ -77,169 +77,8 @@ public class ContentService {
         return u.getEmpleado().getPersona().getNombre() + " " + u.getEmpleado().getPersona().getApellido1();
     }
 
-    @Transactional
-    public MensajeResponseDTO createMessage(ContenidoCreateDTO d) {
-        Mensaje x = new Mensaje();
-        x.setTitulo(d.titulo());
-        x.setDescripcion(d.descripcion());
-        x.setImportancia(Importancia.valueOf(d.importancia()));
-        x.setCreador(u());
-        mr.save(x);
-        for (Integer gid : groups(d.destinatarios())) {
-            var a = new GrupoMensaje();
-            a.setMensaje(x);
-            a.setGrupo(gr.findById(gid).orElseThrow());
-            gmr.save(a);
-        }
-        for (Integer eid : recipients(d.destinatarios())) {
-            var a = new MensajeReceptor();
-            a.setMensaje(x);
-            a.setEmpleado(new Empleado() {
-                {
-                    setId(eid);
-                }
-            });
-            rr.save(a);
-        }
-        return message(x, u());
-    }
 
-    public List<MensajeResponseDTO> messages() {
-        Usuario q = u();
-        return mr.findAll().stream()
-                .filter(x -> x.getCreador().getId().equals(q.getId()) || rr.findByMensajeId(x.getId()).stream()
-                        .anyMatch(y -> y.getEmpleado().getId().equals(q.getEmpleado().getId())))
-                .map(x -> message(x, q)).toList();
-    }
 
-    public MensajeResponseDTO message(Integer id) {
-        Mensaje x = mr.findById(id).orElseThrow(() -> ApiException.notFound("Mensaje no encontrado."));
-        Usuario q = u();
-        if (!x.getCreador().getId().equals(q.getId()) && !rr.findByMensajeId(id).stream()
-                .anyMatch(y -> y.getEmpleado().getId().equals(q.getEmpleado().getId())))
-            throw ApiException.notFound("Mensaje no encontrado.");
-        return message(x, q);
-    }
-
-    private MensajeResponseDTO message(Mensaje x, Usuario q) {
-        var r = rr.findByMensajeIdAndEmpleadoId(x.getId(), q.getEmpleado().getId());
-        return new MensajeResponseDTO(x.getId(), x.getTitulo(), x.getDescripcion(), x.getImportancia().name(),
-                x.getCreador().getId(), name(x.getCreador()), String.valueOf(x.getCreationDate()),
-                r.map(y -> y.getFechaLectura() != null).orElse(null));
-    }
-
-    @Transactional
-    public MensajeResponseDTO updateMessage(Integer id, ContenidoUpdateDTO d) {
-        Mensaje x = mr.findById(id).orElseThrow(() -> ApiException.notFound("Mensaje no encontrado."));
-        if (!x.getCreador().getId().equals(u().getId()))
-            throw ApiException.forbidden("Solo el creador puede editar.");
-        if (rr.existsByMensajeIdAndFechaLecturaIsNotNull(id))
-            throw ApiException.conflict("No se puede editar un mensaje ya leído.");
-        x.setTitulo(d.titulo());
-        x.setDescripcion(d.descripcion());
-        x.setImportancia(Importancia.valueOf(d.importancia()));
-        return message(x, u());
-    }
-
-    public void deleteMessage(Integer id) {
-        Mensaje x = mr.findById(id).orElseThrow(() -> ApiException.notFound("Mensaje no encontrado."));
-        if (!x.getCreador().getId().equals(u().getId()))
-            throw ApiException.forbidden("Solo el creador puede borrar.");
-        mr.delete(x);
-    }
-
-    @Transactional
-    public void read(Integer id) {
-        Mensaje x = mr.findById(id).orElseThrow(() -> ApiException.notFound("Mensaje no encontrado."));
-        var r = rr.findByMensajeIdAndEmpleadoId(id, u().getEmpleado().getId())
-                .orElseThrow(() -> ApiException.notFound("No eres destinatario."));
-        if (r.getFechaLectura() == null)
-            r.setFechaLectura(OffsetDateTime.now());
-    }
-
-    @Transactional
-    public TareaResponseDTO createTask(ContenidoCreateDTO d) {
-        Tarea x = new Tarea();
-        x.setTitulo(d.titulo());
-        x.setDescripcion(d.descripcion());
-        x.setImportancia(Importancia.valueOf(d.importancia()));
-        x.setCreador(u());
-        x.setEstado(false);
-        tr.save(x);
-        for (Integer gid : groups(d.destinatarios())) {
-            var a = new GrupoTarea();
-            a.setTarea(x);
-            a.setGrupo(gr.findById(gid).orElseThrow());
-            gtr.save(a);
-        }
-        for (Integer eid : recipients(d.destinatarios())) {
-            var a = new TareaReceptor();
-            a.setTarea(x);
-            a.setEmpleado(new Empleado() {
-                {
-                    setId(eid);
-                }
-            });
-            tir.save(a);
-        }
-        return task(x);
-    }
-
-    public List<TareaResponseDTO> tasks() {
-        Usuario q = u();
-        return tr.findAll().stream()
-                .filter(x -> x.getCreador().getId().equals(q.getId()) || tir.findByTareaId(x.getId()).stream()
-                        .anyMatch(y -> y.getEmpleado().getId().equals(q.getEmpleado().getId())))
-                .map(this::task).toList();
-    }
-
-    public TareaResponseDTO task(Integer id) {
-        Tarea x = tr.findById(id).orElseThrow(() -> ApiException.notFound("Tarea no encontrada."));
-        Usuario q = u();
-        if (!x.getCreador().getId().equals(q.getId()) && !tir.findByTareaId(id).stream()
-                .anyMatch(y -> y.getEmpleado().getId().equals(q.getEmpleado().getId())))
-            throw ApiException.notFound("Tarea no encontrada.");
-        return task(x);
-    }
-
-    private TareaResponseDTO task(Tarea x) {
-        return new TareaResponseDTO(x.getId(), x.getTitulo(), x.getDescripcion(), x.getImportancia().name(),
-                x.isEstado(), x.getCreador().getId(), name(x.getCreador()), String.valueOf(x.getCreationDate()),
-                x.getCompletador() == null ? null : x.getCompletador().getId(), String.valueOf(x.getFechaCompletada()));
-    }
-
-    @Transactional
-    public TareaResponseDTO updateTask(Integer id, ContenidoUpdateDTO d) {
-        Tarea x = tr.findById(id).orElseThrow(() -> ApiException.notFound("Tarea no encontrada."));
-        if (!x.getCreador().getId().equals(u().getId()))
-            throw ApiException.forbidden("Solo el creador puede editar.");
-        if (x.isEstado())
-            throw ApiException.conflict("Una tarea completada no se puede modificar.");
-        x.setTitulo(d.titulo());
-        x.setDescripcion(d.descripcion());
-        x.setImportancia(Importancia.valueOf(d.importancia()));
-        return task(x);
-    }
-
-    public void deleteTask(Integer id) {
-        Tarea x = tr.findById(id).orElseThrow(() -> ApiException.notFound("Tarea no encontrada."));
-        if (!x.getCreador().getId().equals(u().getId()))
-            throw ApiException.forbidden("Solo el creador puede borrar.");
-        tr.delete(x);
-    }
-
-    @Transactional
-    public TareaResponseDTO complete(Integer id) {
-        Tarea x = tr.findById(id).orElseThrow(() -> ApiException.notFound("Tarea no encontrada."));
-        if (!tir.existsByTareaIdAndEmpleadoId(id, u().getEmpleado().getId()))
-            throw ApiException.forbidden("No eres destinatario.");
-        if (x.isEstado())
-            throw ApiException.conflict("La tarea ya está completada.");
-        x.setEstado(true);
-        x.setCompletador(u().getEmpleado());
-        x.setFechaCompletada(OffsetDateTime.now());
-        return task(x);
-    }
 
     @Transactional
     public EventoResponseDTO createEvent(EventoCreateDTO d) {
@@ -305,4 +144,5 @@ public class ContentService {
             throw ApiException.forbidden("Solo el creador puede borrar.");
         er.delete(x);
     }
+
 }

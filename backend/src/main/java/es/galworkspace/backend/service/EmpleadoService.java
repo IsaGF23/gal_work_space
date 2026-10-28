@@ -114,7 +114,7 @@ public class EmpleadoService {
         Empleado e = obtenerEmpleado(id);
         Persona p = e.getPersona();
         p.setDireccion(d.direccion());
-        empleadoMapper.updateEntity(e, d);
+        empleadoMapper.actualizarEntidad(e, d);
 
         Usuario u = ur.findByEmpleadoId(id)
             .orElseThrow(() ->

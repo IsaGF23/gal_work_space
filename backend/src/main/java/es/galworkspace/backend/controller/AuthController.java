@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService s;
-    private final CurrentUser current;
+    private final UsuarioActivoService current;
 
-    public AuthController(AuthService s, CurrentUser current) {
+    public AuthController(AuthService s, UsuarioActivoService current) {
         this.s = s;
         this.current = current;
     }

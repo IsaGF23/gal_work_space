@@ -1,50 +1,48 @@
+
 package es.galworkspace.backend.controller;
 
-import es.galworkspace.backend.dto.contenidos.*;
-import es.galworkspace.backend.service.ContentService;
+import es.galworkspace.backend.dto.contenidos.MensajeCreateDTO;
+import es.galworkspace.backend.dto.contenidos.MensajeResponseDTO;
+import es.galworkspace.backend.service.MensajeService;
+
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/mensajes")
+@RequiredArgsConstructor
 class MensajeController {
-    final ContentService s;
 
-    MensajeController(ContentService x) {
-        s = x;
-    }
+    private final MensajeService mensajeService;
 
     @GetMapping
-    @Transactional(readOnly = true)
-    public List<MensajeResponseDTO> list() {
-        return s.messages();
+    public List<MensajeResponseDTO> listarMensajes() {
+        return mensajeService.obtenerMensajes();
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
-    public MensajeResponseDTO get(@PathVariable Integer id) {
-        return s.message(id);
+    public MensajeResponseDTO getMensaje(
+            @PathVariable Integer id) {
+        return mensajeService.getMensajeResponseDTO(id);
     }
 
     @PostMapping
-    public MensajeResponseDTO create(@Valid @RequestBody ContenidoCreateDTO d) {
-        return s.createMessage(d);
-    }
-
-    @PutMapping("/{id}")
-    public MensajeResponseDTO update(@PathVariable Integer id, @Valid @RequestBody ContenidoUpdateDTO d) {
-        return s.updateMessage(id, d);
+    public MensajeResponseDTO createMensaje(
+            @Valid @RequestBody MensajeCreateDTO dto) {
+        return mensajeService.crearMensaje(dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
-        s.deleteMessage(id);
+    public void deleteMensaje(@PathVariable Integer id) {
+        mensajeService.eliminarMensaje(id);
     }
 
     @PatchMapping("/{id}/leido")
-    public void read(@PathVariable Integer id) {
-        s.read(id);
+    public void marcarComoLeido(@PathVariable Integer id) {
+        mensajeService.marcarComoLeido(id);
     }
 }

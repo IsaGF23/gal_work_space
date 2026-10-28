@@ -2,7 +2,9 @@ package es.galworkspace.backend.dto.empleados;
 
 import java.math.BigDecimal;
 import jakarta.validation.constraints.*;
+import lombok.Builder;
 
+@Builder
 public record EmpleadoUpdateDTO(
     @NotBlank
     @Size(max = 250)

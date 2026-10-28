@@ -15,31 +15,31 @@ import java.util.List;
 @RequiredArgsConstructor
 class EmpleadoController {
 
-    private final EmpleadoService s;
+    private final EmpleadoService empleadoService;
 
     @GetMapping
     public List<EmpleadoResponseDTO> listarEmpelados() {
-        return s.obtenerEmpleados();
+        return empleadoService.obtenerEmpleados();
     }
 
     @GetMapping("/{id}")
     public EmpleadoResponseDTO getEmpleado(@PathVariable Integer id) {
-        return s.getEmpleadoResponseDTO(id);
+        return empleadoService.getEmpleadoResponseDTO(id);
     }
 
     @PostMapping
-    public EmpleadoResponseDTO create(@Valid @RequestBody EmpleadoCreateDTO d) {
-        return s.crearEmpleado(d);
+    public EmpleadoResponseDTO createEmpleado(@Valid @RequestBody EmpleadoCreateDTO d) {
+        return empleadoService.crearEmpleado(d);
     }
 
     @PutMapping("/{id}")
     public EmpleadoResponseDTO updateEmpleado(@PathVariable Integer id, @Valid @RequestBody EmpleadoUpdateDTO d) {
-        return s.actualizarEmpleado(id, d);
+        return empleadoService.actualizarEmpleado(id, d);
     }
 
     @PatchMapping("/{id}/estado")
     public void updateEstado(@PathVariable Integer id, @Valid @RequestBody EstadoDTO d) {
-        s.modificarEstado(id, d);
+        empleadoService.modificarEstado(id, d);
     }
 
 }

@@ -1,50 +1,47 @@
+
 package es.galworkspace.backend.controller;
 
-import es.galworkspace.backend.dto.contenidos.*;
-import es.galworkspace.backend.service.ContentService;
+import es.galworkspace.backend.dto.contenidos.TareaCreateDTO;
+import es.galworkspace.backend.dto.contenidos.TareaResponseDTO;
+import es.galworkspace.backend.service.TareaService;
+
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/tareas")
+@RequiredArgsConstructor
 class TareaController {
-    final ContentService s;
 
-    TareaController(ContentService x) {
-        s = x;
-    }
+    private final TareaService tareaService;
 
     @GetMapping
-    @Transactional(readOnly = true)
-    public List<TareaResponseDTO> list() {
-        return s.tasks();
+    public List<TareaResponseDTO> listarTareas() {
+        return tareaService.obtenerTareas();
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
-    public TareaResponseDTO get(@PathVariable Integer id) {
-        return s.task(id);
+    public TareaResponseDTO getTarea(@PathVariable Integer id) {
+        return tareaService.getTareaResponseDTO(id);
     }
 
     @PostMapping
-    public TareaResponseDTO create(@Valid @RequestBody ContenidoCreateDTO d) {
-        return s.createTask(d);
-    }
-
-    @PutMapping("/{id}")
-    public TareaResponseDTO update(@PathVariable Integer id, @Valid @RequestBody ContenidoUpdateDTO d) {
-        return s.updateTask(id, d);
+    public TareaResponseDTO createTarea(
+            @Valid @RequestBody TareaCreateDTO dto) {
+        return tareaService.crearTarea(dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
-        s.deleteTask(id);
+    public void deleteTarea(@PathVariable Integer id) {
+        tareaService.eliminarTarea(id);
     }
 
     @PatchMapping("/{id}/completar")
-    public TareaResponseDTO complete(@PathVariable Integer id) {
-        return s.complete(id);
+    public TareaResponseDTO completarTarea(@PathVariable Integer id) {
+        return tareaService.completarTarea(id);
     }
 }

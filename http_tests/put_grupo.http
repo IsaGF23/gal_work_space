@@ -1,8 +1,8 @@
-PUT http://localhost:8080/api/grupos/40
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMDY3MzAzfQ.AiTrQ5C08A76-qPCRfCaWiUdTMpHq4Lii0ZL9YPcNq8
+PUT http://localhost:8080/api/grupos/42
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMjExMDU1fQ.3BQo-Q5XXq-JdrTGXR9RiX6dQK_7iGDEIEez6AI19dk
 Content-Type: application/json
 
 {
-  "nombre": "Atención bestias",
+  "nombre": "Atención mostruos",
   "empleados": [3, 4, 5]
 }

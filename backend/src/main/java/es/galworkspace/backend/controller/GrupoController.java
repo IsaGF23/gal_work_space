@@ -3,6 +3,8 @@ package es.galworkspace.backend.controller;
 import es.galworkspace.backend.dto.grupos.*;
 import es.galworkspace.backend.service.*;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
@@ -10,35 +12,33 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/grupos")
 @PreAuthorize("hasRole('ADMIN')")
+@RequiredArgsConstructor
 class GrupoController {
-    final GroupService s;
 
-    GrupoController(GroupService x) {
-        s = x;
-    }
+    private final GrupoService grupoService;
 
     @GetMapping
-    public List<GrupoResponseDTO> list() {
-        return s.list();
+    public List<GrupoResponseDTO> listarGrupos() {
+        return grupoService.obtenerGrupos();
     }
 
     @GetMapping("/{id}")
-    public GrupoResponseDTO get(@PathVariable Integer id) {
-        return s.get(id);
+    public GrupoResponseDTO getGrupo(@PathVariable Integer id) {
+        return grupoService.getGrupoResponseDTO(id);
     }
 
     @PostMapping
-    public GrupoResponseDTO create(@Valid @RequestBody GrupoCreateDTO d) {
-        return s.create(d);
+    public GrupoResponseDTO createGrupo(@Valid @RequestBody GrupoCreateDTO dto) {
+        return grupoService.crearGrupo(dto);
     }
 
     @PutMapping("/{id}")
-    public GrupoResponseDTO update(@PathVariable Integer id, @Valid @RequestBody GrupoCreateDTO d) {
-        return s.update(id, d);
+    public GrupoResponseDTO updateGrupo(@PathVariable Integer id, @Valid @RequestBody GrupoUpdateDTO dto) {
+        return grupoService.actualizarGrupo(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
-        s.delete(id);
+    public void deleteGrupo(@PathVariable Integer id) {
+        grupoService.eliminarGrupo(id);
     }
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import es.galworkspace.backend.dto.grupos.GrupoCreateDTO;
 import es.galworkspace.backend.dto.grupos.GrupoResponseDTO;
+import es.galworkspace.backend.dto.grupos.GrupoUpdateDTO;
 import es.galworkspace.backend.model.Grupo;
 import es.galworkspace.backend.model.TipoGrupo;
 
@@ -36,5 +37,18 @@ public class GrupoMapper {
                 .refGrupo(ref)
                 .tipo(TipoGrupo.departamento)
                 .build();
+    }
+
+    public void actualizarEntidad(
+            Grupo grupo,
+            GrupoUpdateDTO dto,
+            String ref) {
+
+        if (grupo == null || dto == null) {
+            return;
+        }
+
+        grupo.setNombreGrupo(dto.nombre().trim());
+        grupo.setRefGrupo(ref);
     }
 }

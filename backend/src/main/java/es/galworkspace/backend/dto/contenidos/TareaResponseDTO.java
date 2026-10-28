@@ -1,5 +1,8 @@
 package es.galworkspace.backend.dto.contenidos;
 
+import lombok.Builder;
+
+@Builder
 public record TareaResponseDTO(
     Integer id, 
     String titulo, 
