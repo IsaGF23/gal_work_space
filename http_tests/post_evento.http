@@ -1,0 +1,17 @@
+@token = {{$dotenv TOKEN}}
+
+POST http://localhost:8080/api/eventos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descripcion_fecha_evento": "Reunión de departamento",
+  "fecha_limite": "2026-11-30T18:00:00+01:00",
+  "titulo": "Reunión mensual",
+  "descripcion": "Revisar los objetivos y las tareas pendientes del departamento.",
+  "destinatarios": {
+    "paraGeneral": false,
+    "gruposDepartamento": [32],
+    "empleados": []
+  }
+}

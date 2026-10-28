@@ -1,0 +1,16 @@
+@token = {{$dotenv TOKEN}}
+
+POST http://localhost:8080/api/mensajes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Aviso de prueba",
+  "descripcion": "Este mensaje sirve para comprobar el endpoint de creación.",
+  "importancia": "medio",
+  "destinatarios": {
+    "paraGeneral": false,
+    "gruposDepartamento": [32],
+    "empleados": []
+  }
+}

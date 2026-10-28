@@ -1,7 +1,9 @@
-PATCH http://localhost:8080/api/empleados/35/estado
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMjExMDU1fQ.3BQo-Q5XXq-JdrTGXR9RiX6dQK_7iGDEIEez6AI19dk
+@token = {{$dotenv TOKEN}}
+
+PATCH http://localhost:8080/api/empleados/33/estado
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "estado": "baja"
+  "estado": "vacaciones"
 }

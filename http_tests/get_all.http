@@ -1,0 +1,4 @@
+@token = {{$dotenv TOKEN}}
+
+GET http://localhost:8080/api/empleados
+Authorization: Bearer {{token}}

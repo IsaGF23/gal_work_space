@@ -1,0 +1,4 @@
+@token = {{$dotenv TOKEN}}
+
+PATCH http://localhost:8080/api/mensajes/12/leido
+Authorization: Bearer {{token}}

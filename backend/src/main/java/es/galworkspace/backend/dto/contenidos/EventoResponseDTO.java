@@ -1,7 +1,9 @@
 package es.galworkspace.backend.dto.contenidos;
 
 import java.time.OffsetDateTime;
+import lombok.Builder;
 
+@Builder
 public record EventoResponseDTO(
     Integer id, 
     String descripcionFechaEvento, 

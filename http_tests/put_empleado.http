@@ -1,14 +1,16 @@
-PUT http://localhost:8080/api/empleados/33
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMjExMDU1fQ.3BQo-Q5XXq-JdrTGXR9RiX6dQK_7iGDEIEez6AI19dk
+@token = {{$dotenv TOKEN}}
+
+PUT http://localhost:8080/api/empleados/36
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "direccion": "Rúa sss, 10",
-  "estado": "baja",
-  "sueldo": 700.00,
-  "foto": "/images/empleados/empleado_33.jpg",
+  "direccion": "Rúa Real, 10",
+  "estado": "activo",
+  "sueldo": 1100.00,
+  "foto": "/images/empleados/empleado_36.jpg",
   "grupoDepartamento": 34,
   "rol": "user",
-  "telefono": "+34 600 123 458",
-  "emailContacto": "rety.rety@gmail.com"
+  "telefono": "+34 600 123 157",
+  "emailContacto": "ffff.ui@gmail.com"
 }

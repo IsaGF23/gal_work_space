@@ -1,0 +1,9 @@
+@token = {{$dotenv TOKEN}}
+
+PUT http://localhost:8080/api/emails/47
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "valor": "ana.paz@nali.com"
+}

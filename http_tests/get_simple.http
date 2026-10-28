@@ -1,2 +1,0 @@
-GET http://localhost:8080/api/grupos
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMjExMDU1fQ.3BQo-Q5XXq-JdrTGXR9RiX6dQK_7iGDEIEez6AI19dk

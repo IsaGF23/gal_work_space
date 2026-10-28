@@ -1,0 +1,4 @@
+@token = {{$dotenv TOKEN}}
+
+DELETE http://localhost:8080/api/emails/48
+Authorization: Bearer {{token}}

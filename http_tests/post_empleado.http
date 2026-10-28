@@ -1,20 +1,22 @@
+@token = {{$dotenv TOKEN}}
+
 POST http://localhost:8080/api/empleados
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMjExMDU1fQ.3BQo-Q5XXq-JdrTGXR9RiX6dQK_7iGDEIEez6AI19dk
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "nombre": "uuiui",
+  "nombre": "ffff",
   "apellido1": "uiuiu",
   "apellido2": "Pérez",
-  "docIdentificacion": "12146173Z",
+  "docIdentificacion": "22146173Z",
   "direccion": "Rúa Real, 10",
   "fechaAlta": "2026-10-25",
   "estado": "activo",
   "sueldo": 1100.00,
-  "foto": "/images/empleados/empleado_34.jpg",
+  "foto": "/images/empleados/empleado_36.jpg",
   "turno": 1,
   "grupoDepartamento": 34,
   "rol": "user",
   "telefono": "+34 600 123 457",
-  "emailContacto": "uidfd.ui@gmail.com"
+  "emailContacto": "ffff.ui@gmail.com"
 }

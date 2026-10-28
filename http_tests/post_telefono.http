@@ -1,0 +1,9 @@
+@token = {{$dotenv TOKEN}}
+
+POST http://localhost:8080/api/personas/1/telefonos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "valor": "+34 600 001 223"
+}

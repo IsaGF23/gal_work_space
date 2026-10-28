@@ -1,8 +1,10 @@
+@token = {{$dotenv TOKEN}}
+
 POST http://localhost:8080/api/grupos
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIiwiZXhwIjoxNzkzMjExMDU1fQ.3BQo-Q5XXq-JdrTGXR9RiX6dQK_7iGDEIEez6AI19dk
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "nombre": "Atención a las bestiassss",
+  "nombre": "Atención a las trassss",
   "empleados": [3, 4, 5]
 }

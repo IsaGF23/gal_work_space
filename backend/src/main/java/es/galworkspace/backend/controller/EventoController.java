@@ -1,45 +1,43 @@
+
 package es.galworkspace.backend.controller;
 
-import es.galworkspace.backend.dto.contenidos.*;
-import es.galworkspace.backend.service.ContentService;
+import es.galworkspace.backend.dto.contenidos.EventoCreateDTO;
+import es.galworkspace.backend.dto.contenidos.EventoResponseDTO;
+import es.galworkspace.backend.service.EventoService;
+
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/eventos")
+@RequiredArgsConstructor
 class EventoController {
-    final ContentService s;
 
-    EventoController(ContentService x) {
-        this.s = x;
-    }
+    private final EventoService eventoService;
 
     @GetMapping
-    @Transactional(readOnly = true)
-    public List<EventoResponseDTO> list() {
-        return s.events();
+    public List<EventoResponseDTO> listarEventos() {
+        return eventoService.obtenerEventos();
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
-    public EventoResponseDTO get(@PathVariable Integer id) {
-        return s.event(id);
+    public EventoResponseDTO getEvento(
+            @PathVariable Integer id) {
+        return eventoService.getEventoResponseDTO(id);
     }
 
     @PostMapping
-    public EventoResponseDTO create(@Valid @RequestBody EventoCreateDTO d) {
-        return s.createEvent(d);
-    }
-
-    @PutMapping("/{id}")
-    public EventoResponseDTO update(@PathVariable Integer id, @Valid @RequestBody EventoUpdateDTO d) {
-        return s.updateEvent(id, d);
+    public EventoResponseDTO createEvento(
+            @Valid @RequestBody EventoCreateDTO dto) {
+        return eventoService.crearEvento(dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
-        s.deleteEvent(id);
+    public void edeleteEvento(@PathVariable Integer id) {
+        eventoService.eliminarEvento(id);
     }
 }
