@@ -9,7 +9,7 @@ public interface EmpleadoGrupoRepository extends JpaRepository<EmpleadoGrupo, In
 
     List<EmpleadoGrupo> findByGrupoId(Integer id);
 
-    boolean existsByEmpleadoIdAndGrupoId(Integer e, Integer g);
+    boolean existsByEmpleadoIdAndGrupoId(Integer empleadoId, Integer grupoId);
 
-    void deleteByEmpleadoIdAndGrupoId(Integer e, Integer g);
+    void deleteByEmpleadoIdAndGrupoId(Integer empleadoId, Integer grupoId);
 }

@@ -13,6 +13,5 @@ public record GrupoUpdateDTO(
     @Size(max = 30)
     String nombre,
 
-    List<Integer> empleados
-
-) {}
+    List<Integer> empleados) {
+}

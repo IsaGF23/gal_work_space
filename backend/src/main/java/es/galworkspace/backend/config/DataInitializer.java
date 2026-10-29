@@ -14,6 +14,7 @@ public class DataInitializer {
 
     private final GrupoRepository grupoRepository;
 
+    // Crea el grupo "General".
     @Bean
     public CommandLineRunner initGrupoGeneral() {
         return args -> {

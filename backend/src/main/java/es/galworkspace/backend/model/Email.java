@@ -7,7 +7,9 @@ import lombok.*;
 @Table(name = "email")
 @Getter
 @Setter
+@AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class Email extends EntidadBase {
 
     @ManyToOne(fetch = FetchType.LAZY)

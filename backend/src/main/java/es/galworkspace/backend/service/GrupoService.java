@@ -18,14 +18,14 @@ import java.util.*;
 @RequiredArgsConstructor
 public class GrupoService {
 
-    private final GrupoRepository grupos;
-    private final EmpleadoRepository empleados;
-    private final EmpleadoGrupoRepository empleadoGrupoRelacion;
+    private final GrupoRepository grupoRepo;
+    private final EmpleadoRepository empleadoRepo;
+    private final EmpleadoGrupoRepository empleadoGrupoRepo;
     private final GrupoMapper grupoMapper;
 
     @Transactional(readOnly = true)
     public List<GrupoResponseDTO> obtenerGrupos() {
-        return grupos.findByTipoOrderByIdAsc(TipoGrupo.departamento)
+        return grupoRepo.findByTipoOrderByIdAsc(TipoGrupo.departamento)
                 .stream()
                 .map(this::construirRespuestaGrupo)
                 .toList();
@@ -33,9 +33,8 @@ public class GrupoService {
 
     @Transactional(readOnly = true)
     public Grupo obtenerGrupo(Integer id) {
-        return grupos.findById(id)
-                .orElseThrow(() ->
-                        ApiException.notFound("Grupo no encontrado.")
+        return grupoRepo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Grupo no encontrado.")
                 );
     }
 
@@ -46,8 +45,7 @@ public class GrupoService {
 
     private GrupoResponseDTO construirRespuestaGrupo(Grupo grupo) {
 
-        List<Integer> empleadosIds =
-                empleadoGrupoRelacion.findByGrupoId(grupo.getId())
+        List<Integer> empleadosIds = empleadoGrupoRepo.findByGrupoId(grupo.getId())
                         .stream()
                         .map(m -> m.getEmpleado().getId())
                         .toList();
@@ -59,8 +57,7 @@ public class GrupoService {
         Grupo grupo = obtenerGrupo(id);
 
         if (grupo.getTipo() != TipoGrupo.departamento) {
-            throw ApiException.bad(
-                    "Solo se pueden usar grupos de departamento."
+            throw ApiException.bad("Solo se pueden usar grupos de departamento."
             );
         }
 
@@ -73,20 +70,16 @@ public class GrupoService {
         String nombre = dto.nombre().trim();
         String ref = generarReferencia(nombre);
 
-        if (grupos.findByNombreGrupo(nombre).isPresent()) {
-            throw ApiException.conflict(
-                    "El nombre del grupo ya existe."
-            );
+        if (grupoRepo.findByNombreGrupo(nombre).isPresent()) {
+            throw ApiException.conflict("El nombre del grupo ya existe.");
         }
 
-        if (grupos.findByRefGrupo(ref).isPresent()) {
-            throw ApiException.conflict(
-                    "La referencia del grupo ya existe."
-            );
+        if (grupoRepo.findByRefGrupo(ref).isPresent()) {
+            throw ApiException.conflict("La referencia del grupo ya existe.");
         }
 
         Grupo grupo = grupoMapper.toEntity(dto, ref);
-        grupo = grupos.save(grupo);
+        grupo = grupoRepo.save(grupo);
 
         sincronizarEmpleados(grupo, dto.empleados());
 
@@ -94,30 +87,20 @@ public class GrupoService {
     }
 
     @Transactional
-    public GrupoResponseDTO actualizarGrupo(
-            Integer id,
-            GrupoUpdateDTO dto) {
+    public GrupoResponseDTO actualizarGrupo(Integer id, GrupoUpdateDTO dto) {
 
         Grupo grupo = obtenerDepartamento(id);
 
         String nombre = dto.nombre().trim();
         String ref = generarReferencia(nombre);
 
-        grupos.findByNombreGrupo(nombre)
+        grupoRepo.findByNombreGrupo(nombre)
                 .filter(otro -> !otro.getId().equals(id))
-                .ifPresent(otro -> {
-                    throw ApiException.conflict(
-                            "El nombre del grupo ya existe."
-                    );
-                });
+                .ifPresent(otro -> {throw ApiException.conflict("El nombre del grupo ya existe.");});
 
-        grupos.findByRefGrupo(ref)
+        grupoRepo.findByRefGrupo(ref)
                 .filter(otro -> !otro.getId().equals(id))
-                .ifPresent(otro -> {
-                    throw ApiException.conflict(
-                            "La referencia del grupo ya existe."
-                    );
-                });
+                .ifPresent(otro -> {throw ApiException.conflict("La referencia del grupo ya existe.");});
 
         grupoMapper.actualizarEntidad(grupo, dto, ref);
 
@@ -131,23 +114,17 @@ public class GrupoService {
         String ref = GeneradorReferenciaGrupo.fromName(nombre);
 
         if (ref.length() > 30) {
-            throw ApiException.bad(
-                    "El nombre normalizado del grupo no puede superar 30 caracteres."
-            );
+            throw ApiException.bad("El nombre normalizado del grupo no puede superar 30 caracteres.");
         }
 
         if (ref.equals("gr_")) {
-            throw ApiException.bad(
-                    "El nombre del grupo debe contener letras o números."
-            );
+            throw ApiException.bad("El nombre del grupo debe contener letras o números.");
         }
 
         return ref;
     }
 
-    private void sincronizarEmpleados(
-            Grupo grupo,
-            List<Integer> empleadosIds) {
+    private void sincronizarEmpleados(Grupo grupo, List<Integer> empleadosIds) {
 
         Set<Integer> idsDeseados = empleadosIds == null
                 ? Set.of()
@@ -155,34 +132,24 @@ public class GrupoService {
 
         for (Integer empleadoId : idsDeseados) {
 
-            Empleado empleado = empleados.findById(empleadoId)
-                    .orElseThrow(() ->
-                            ApiException.notFound(
-                                    "Empleado no encontrado."
-                            )
-                    );
+            Empleado empleado = empleadoRepo.findById(empleadoId)
+                    .orElseThrow(() -> ApiException.notFound("Empleado no encontrado."));
 
-            if (!empleadoGrupoRelacion
-                    .existsByEmpleadoIdAndGrupoId(
-                            empleado.getId(),
-                            grupo.getId())) {
+            if (!empleadoGrupoRepo.existsByEmpleadoIdAndGrupoId(empleado.getId(), grupo.getId())) {
 
                 EmpleadoGrupo relacion = new EmpleadoGrupo();
                 relacion.setEmpleado(empleado);
                 relacion.setGrupo(grupo);
 
-                empleadoGrupoRelacion.save(relacion);
+                empleadoGrupoRepo.save(relacion);
             }
         }
 
-        for (EmpleadoGrupo relacion :
-                new ArrayList<>(
-                        empleadoGrupoRelacion.findByGrupoId(grupo.getId()))) {
+        for (EmpleadoGrupo relacion : new ArrayList<>(empleadoGrupoRepo.findByGrupoId(grupo.getId()))) {
 
-            if (!idsDeseados.contains(
-                    relacion.getEmpleado().getId())) {
+            if (!idsDeseados.contains(relacion.getEmpleado().getId())) {
 
-                empleadoGrupoRelacion.delete(relacion);
+                empleadoGrupoRepo.delete(relacion);
             }
         }
     }
@@ -190,16 +157,12 @@ public class GrupoService {
     @Transactional
     public void eliminarGrupo(Integer id) {
         obtenerDepartamento(id);
-        grupos.deleteById(id);
+        grupoRepo.deleteById(id);
     }
 
     @Transactional(readOnly = true)
     public Grupo obtenerGrupoGeneral() {
-        return grupos.findByTipo(TipoGrupo.general)
-                .orElseThrow(() ->
-                        ApiException.notFound(
-                                "Grupo general no encontrado."
-                        )
-                );
+        return grupoRepo.findByTipo(TipoGrupo.general)
+                .orElseThrow(() -> ApiException.notFound("Grupo general no encontrado."));
     }
 }

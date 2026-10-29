@@ -24,6 +24,5 @@ public record TareaCreateDTO(
 
     @NotNull
     @Valid
-    DestinatariosDTO destinatarios
-
-) {}
+    DestinatariosDTO destinatarios) {
+}

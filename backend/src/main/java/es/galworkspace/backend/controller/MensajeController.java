@@ -4,12 +4,9 @@ package es.galworkspace.backend.controller;
 import es.galworkspace.backend.dto.contenidos.MensajeCreateDTO;
 import es.galworkspace.backend.dto.contenidos.MensajeResponseDTO;
 import es.galworkspace.backend.service.MensajeService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -25,14 +22,12 @@ class MensajeController {
     }
 
     @GetMapping("/{id}")
-    public MensajeResponseDTO getMensaje(
-            @PathVariable Integer id) {
+    public MensajeResponseDTO getMensaje(@PathVariable Integer id) {
         return mensajeService.getMensajeResponseDTO(id);
     }
 
     @PostMapping
-    public MensajeResponseDTO createMensaje(
-            @Valid @RequestBody MensajeCreateDTO dto) {
+    public MensajeResponseDTO createMensaje(@Valid @RequestBody MensajeCreateDTO dto) {
         return mensajeService.crearMensaje(dto);
     }
 

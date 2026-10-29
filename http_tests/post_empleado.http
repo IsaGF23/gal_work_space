@@ -5,10 +5,10 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "nombre": "ffff",
-  "apellido1": "uiuiu",
+  "nombre": "uuuu",
+  "apellido1": "uuuuu",
   "apellido2": "Pérez",
-  "docIdentificacion": "22146173Z",
+  "docIdentificacion": "77146173Z",
   "direccion": "Rúa Real, 10",
   "fechaAlta": "2026-10-25",
   "estado": "activo",
@@ -17,6 +17,6 @@ Content-Type: application/json
   "turno": 1,
   "grupoDepartamento": 34,
   "rol": "user",
-  "telefono": "+34 600 123 457",
-  "emailContacto": "ffff.ui@gmail.com"
+  "telefono": "+34 600 123 888",
+  "emailContacto": "qwqwqww.ui@gmail.com"
 }

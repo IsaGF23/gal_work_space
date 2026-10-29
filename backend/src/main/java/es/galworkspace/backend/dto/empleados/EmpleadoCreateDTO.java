@@ -7,6 +7,7 @@ import lombok.Builder;
 
 @Builder
 public record EmpleadoCreateDTO(
+    
     @NotBlank 
     @Size(max = 50) 
     String nombre, 

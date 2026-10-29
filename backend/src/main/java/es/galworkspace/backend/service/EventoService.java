@@ -24,21 +24,20 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class EventoService {
 
-    private final UsuarioActivoService usuarioActivo;
-    private final GrupoRepository grupos;
-    private final EmpleadoGrupoRepository empleadoGrupoRelacion;
-    private final EventoRepository eventos;
-    private final GrupoEventoRepository grupoEventoRelacion;
+    private final UsuarioActivoService usuarioActivoService;
+    private final GrupoRepository grupoRepo;
+    private final EmpleadoGrupoRepository empleadoGrupoRepo;
+    private final EventoRepository eventoRepo;
+    private final GrupoEventoRepository grupoEventoRepo;
     private final GrupoService grupoService;
     private final EventoMapper eventoMapper;
 
     @Transactional(readOnly = true)
     public List<EventoResponseDTO> obtenerEventos() {
 
-        Usuario usuario = usuarioActivo.get();
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
 
-        Set<Integer> gruposEmpleado = new HashSet<>(
-                empleadoGrupoRelacion.findByEmpleadoId(
+        Set<Integer> gruposEmpleado = new HashSet<>(empleadoGrupoRepo.findByEmpleadoId(
                         usuario.getEmpleado().getId())
                         .stream()
                         .map(relacion -> relacion.getGrupo().getId())
@@ -46,16 +45,13 @@ public class EventoService {
 
         OffsetDateTime ahora = OffsetDateTime.now();
 
-        return eventos.findAll().stream()
-                .filter(evento ->
-                        evento.getCreador().getId().equals(usuario.getId())
+        return eventoRepo.findAll().stream()
+                .filter(evento -> evento.getCreador().getId().equals(usuario.getId())
                         || (!evento.getFechaLimite().isBefore(ahora)
-                        && grupoEventoRelacion
+                        && grupoEventoRepo
                                 .findByEventoId(evento.getId())
                                 .stream()
-                                .anyMatch(relacion ->
-                                        gruposEmpleado.contains(
-                                                relacion.getGrupo().getId()))))
+                                .anyMatch(relacion -> gruposEmpleado.contains(relacion.getGrupo().getId()))))
                 .map(this::construirRespuestaEvento)
                 .toList();
     }
@@ -63,10 +59,8 @@ public class EventoService {
     @Transactional(readOnly = true)
     public Evento obtenerEvento(Integer id) {
 
-        return eventos.findById(id)
-                .orElseThrow(() ->
-                        ApiException.notFound(
-                                "Evento no encontrado."));
+        return eventoRepo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Evento no encontrado."));
     }
 
     @Transactional(readOnly = true)
@@ -80,39 +74,29 @@ public class EventoService {
 
     private void comprobarAcceso(Evento evento) {
 
-        Usuario usuario = usuarioActivo.get();
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
 
-        boolean esCreador = evento.getCreador().getId()
-                .equals(usuario.getId());
+        boolean esCreador = evento.getCreador().getId().equals(usuario.getId());
 
-        boolean noHaVencido = !evento.getFechaLimite()
-                .isBefore(OffsetDateTime.now());
+        boolean noHaVencido = !evento.getFechaLimite().isBefore(OffsetDateTime.now());
 
-        boolean perteneceAGrupoDestinatario = empleadoGrupoRelacion
-                .findByEmpleadoId(usuario.getEmpleado().getId())
+        boolean perteneceAGrupoDestinatario = empleadoGrupoRepo
+            .findByEmpleadoId(usuario.getEmpleado().getId())
+            .stream()
+            .map(relacion -> relacion.getGrupo().getId())
+            .anyMatch(grupoId -> grupoEventoRepo
+                .findByEventoId(evento.getId())
                 .stream()
-                .map(relacion -> relacion.getGrupo().getId())
-                .anyMatch(grupoId ->
-                        grupoEventoRelacion
-                                .findByEventoId(evento.getId())
-                                .stream()
-                                .anyMatch(relacion ->
-                                        relacion.getGrupo().getId()
-                                                .equals(grupoId)));
+                .anyMatch(relacion -> relacion.getGrupo().getId().equals(grupoId)));
 
-        if (!esCreador
-                && !(noHaVencido && perteneceAGrupoDestinatario)) {
-            throw ApiException.notFound(
-                    "Evento no encontrado.");
+        if (!esCreador && !(noHaVencido && perteneceAGrupoDestinatario)) {
+            throw ApiException.notFound("Evento no encontrado.");
         }
     }
 
-    private EventoResponseDTO construirRespuestaEvento(
-            Evento evento) {
+    private EventoResponseDTO construirRespuestaEvento(Evento evento) {
 
-        return eventoMapper.toDTO(
-                evento,
-                obtenerNombreCompleto(evento.getCreador()));
+        return eventoMapper.toDTO(evento, obtenerNombreCompleto(evento.getCreador()));
     }
 
     private String obtenerNombreCompleto(Usuario usuario) {
@@ -133,26 +117,23 @@ public class EventoService {
         Set<Integer> idsGrupos = obtenerGrupos(dto.destinatarios());
 
         if (idsGrupos.isEmpty()) {
-            throw ApiException.bad(
-                    "Debe indicar al menos un grupo.");
+            throw ApiException.bad("Debe indicar al menos un grupo.");
         }
 
         Evento evento = eventoMapper.toEntity(dto);
-        evento.setCreador(usuarioActivo.get());
+        evento.setCreador(usuarioActivoService.obtenerUsuarioActivo());
 
-        eventos.save(evento);
+        eventoRepo.save(evento);
 
         sincronizarGrupos(evento, idsGrupos);
 
         return construirRespuestaEvento(evento);
     }
 
-    private Set<Integer> obtenerGrupos(
-            DestinatariosDTO destinatarios) {
+    private Set<Integer> obtenerGrupos(DestinatariosDTO destinatarios) {
 
         if (destinatarios == null) {
-            throw ApiException.bad(
-                    "Debe indicar destinatarios.");
+            throw ApiException.bad("Debe indicar destinatarios.");
         }
 
         Set<Integer> ids = new LinkedHashSet<>();
@@ -164,14 +145,11 @@ public class EventoService {
         if (destinatarios.gruposDepartamento() != null) {
             for (Integer id : destinatarios.gruposDepartamento()) {
 
-                Grupo grupo = grupos.findById(id)
-                        .orElseThrow(() ->
-                                ApiException.notFound(
-                                        "Grupo no encontrado."));
+                Grupo grupo = grupoRepo.findById(id)
+                        .orElseThrow(() -> ApiException.notFound("Grupo no encontrado."));
 
                 if (grupo.getTipo() != TipoGrupo.departamento) {
-                    throw ApiException.bad(
-                            "Solo se admiten departamentos.");
+                    throw ApiException.bad("Solo se admiten departamentos.");
                 }
 
                 ids.add(id);
@@ -181,22 +159,18 @@ public class EventoService {
         return ids;
     }
 
-    private void sincronizarGrupos(
-            Evento evento,
-            Set<Integer> idsGrupos) {
+    private void sincronizarGrupos(Evento evento, Set<Integer> idsGrupos) {
 
         for (Integer grupoId : idsGrupos) {
 
-            Grupo grupo = grupos.findById(grupoId)
-                    .orElseThrow(() ->
-                            ApiException.notFound(
-                                    "Grupo no encontrado."));
+            Grupo grupo = grupoRepo.findById(grupoId)
+                    .orElseThrow(() -> ApiException.notFound("Grupo no encontrado."));
 
             GrupoEvento relacion = new GrupoEvento();
             relacion.setEvento(evento);
             relacion.setGrupo(grupo);
 
-            grupoEventoRelacion.save(relacion);
+            grupoEventoRepo.save(relacion);
         }
     }
 
@@ -205,12 +179,10 @@ public class EventoService {
 
         Evento evento = obtenerEvento(id);
 
-        if (!evento.getCreador().getId()
-                .equals(usuarioActivo.get().getId())) {
-            throw ApiException.forbidden(
-                    "Solo el creador puede borrar.");
+        if (!evento.getCreador().getId().equals(usuarioActivoService.obtenerUsuarioActivo().getId())) {
+            throw ApiException.forbidden("Solo el creador puede borrar.");
         }
 
-        eventos.delete(evento);
+        eventoRepo.delete(evento);
     }
 }

@@ -6,6 +6,7 @@ import lombok.Builder;
 
 @Builder
 public record EmpleadoUpdateDTO(
+    
     @NotBlank
     @Size(max = 250)
     String direccion,

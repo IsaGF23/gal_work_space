@@ -4,12 +4,9 @@ package es.galworkspace.backend.controller;
 import es.galworkspace.backend.dto.contenidos.EventoCreateDTO;
 import es.galworkspace.backend.dto.contenidos.EventoResponseDTO;
 import es.galworkspace.backend.service.EventoService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -25,14 +22,12 @@ class EventoController {
     }
 
     @GetMapping("/{id}")
-    public EventoResponseDTO getEvento(
-            @PathVariable Integer id) {
+    public EventoResponseDTO getEvento(@PathVariable Integer id) {
         return eventoService.getEventoResponseDTO(id);
     }
 
     @PostMapping
-    public EventoResponseDTO createEvento(
-            @Valid @RequestBody EventoCreateDTO dto) {
+    public EventoResponseDTO createEvento(@Valid @RequestBody EventoCreateDTO dto) {
         return eventoService.crearEvento(dto);
     }
 

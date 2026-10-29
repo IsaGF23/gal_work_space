@@ -1,52 +1,106 @@
 package es.galworkspace.backend.exception;
 
+import es.galworkspace.backend.dto.errores.ErrorDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.OffsetDateTime;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    private ResponseEntity<?> body(HttpStatus s, String m, HttpServletRequest r) {
-        return ResponseEntity.status(s)
-                .body(new ErrorDTO(OffsetDateTime.now(), s.value(), s.getReasonPhrase(), m, r.getRequestURI()));
-    }
+    private ResponseEntity<ErrorDTO> body(HttpStatus status, String message, HttpServletRequest request) {
 
-    record ErrorDTO(OffsetDateTime timestamp, int status, String error, String message, String path) {
+        ErrorDTO errorDTO = new ErrorDTO(
+                OffsetDateTime.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                message,
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(status).body(errorDTO);
     }
 
     @ExceptionHandler(ApiException.class)
-    ResponseEntity<?> api(ApiException e, HttpServletRequest r) {
-        return body(e.getStatus(), e.getMessage(), r);
+    public ResponseEntity<ErrorDTO> api(ApiException e, HttpServletRequest request) {
+
+        return body(e.getStatus(), e.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ResponseEntity<?> validation(MethodArgumentNotValidException e, HttpServletRequest r) {
-        return body(HttpStatus.BAD_REQUEST, e.getBindingResult().getFieldErrors().stream()
-                .map(x -> x.getField() + ": " + x.getDefaultMessage()).collect(Collectors.joining(", ")), r);
+    public ResponseEntity<ErrorDTO> validation(MethodArgumentNotValidException e, HttpServletRequest request) {
+
+        String message = e.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining(", "));
+
+        return body(HttpStatus.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<?> unreadable(HttpMessageNotReadableException e, HttpServletRequest r) {
-        return body(HttpStatus.BAD_REQUEST, "El cuerpo debe ser un JSON válido.", r);
+    public ResponseEntity<ErrorDTO> unreadable(HttpMessageNotReadableException e, HttpServletRequest request) {
+
+        return body(
+                HttpStatus.BAD_REQUEST,
+                "El cuerpo debe ser un JSON válido.",
+                request
+        );
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    ResponseEntity<?> data(DataIntegrityViolationException e, HttpServletRequest r) {
-        return body(HttpStatus.CONFLICT, "La operación viola una restricción de integridad.", r);
+    public ResponseEntity<ErrorDTO> data(DataIntegrityViolationException e, HttpServletRequest request) {
+
+        return body(
+                HttpStatus.CONFLICT,
+                "La operación viola una restricción de integridad.",
+                request
+        );
+    }
+
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public ResponseEntity<ErrorDTO> manejarAccesoDenegado(AuthorizationDeniedException ex, HttpServletRequest request) {
+
+        ErrorDTO error = ErrorDTO.builder()
+                .timestamp(OffsetDateTime.now())
+                .status(HttpStatus.FORBIDDEN.value())
+                .error(HttpStatus.FORBIDDEN.getReasonPhrase())
+                .message("No tienes permisos para realizar esta operación.")
+                .path(request.getRequestURI())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(error);
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<?> other(Exception e, HttpServletRequest r) {
-        log.error("Error no controlado en {} {}", r.getMethod(), r.getRequestURI(), e);
-        return body(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor.", r);
+    public ResponseEntity<ErrorDTO> other(Exception e, HttpServletRequest request) {
+
+        log.error(
+                "Error no controlado en {} {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                e
+        );
+
+        return body(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Error interno del servidor.",
+                request
+        );
     }
 }

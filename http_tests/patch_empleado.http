@@ -1,6 +1,6 @@
 @token = {{$dotenv TOKEN}}
 
-PATCH http://localhost:8080/api/empleados/33/estado
+PATCH http://localhost:8080/api/empleados/40/estado
 Authorization: Bearer {{token}}
 Content-Type: application/json
 

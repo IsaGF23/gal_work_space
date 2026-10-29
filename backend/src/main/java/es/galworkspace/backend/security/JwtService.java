@@ -1,56 +1,102 @@
+
 package es.galworkspace.backend.security;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
+import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.time.*;
-import java.util.*;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+import java.util.Optional;
+import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
-    private final String secret;
-    private final long minutes;
 
-    public JwtService(@Value("${app.jwt.secret}") String s, @Value("${app.jwt.expiration-minutes}") long m) {
-        secret = s;
-        minutes = m;
-    }
+    private static final Set<String> ROLES_VALIDOS = Set.of("admin", "user");
 
-    private String b(String s) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(s.getBytes(StandardCharsets.UTF_8));
-    }
+    @Value("${app.jwt.secret}")
+    private String secret;
 
-    private String sign(String s) {
-        try {
-            Mac m = Mac.getInstance("HmacSHA256");
-            m.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            return Base64.getUrlEncoder().withoutPadding()
-                    .encodeToString(m.doFinal(s.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
+    @Value("${app.jwt.expiration-minutes}")
+    private long minutes;
+
+    private SecretKey key;
+
+    @PostConstruct
+    void inicializar() {
+        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+
+        if (keyBytes.length < 32) {
+            throw new IllegalArgumentException(
+                    "app.jwt.secret debe tener al menos 32 bytes para HS256.");
         }
+
+        if (minutes <= 0) {
+            throw new IllegalArgumentException(
+                    "app.jwt.expiration-minutes debe ser mayor que cero.");
+        }
+
+        key = Keys.hmacShaKeyFor(keyBytes);
     }
 
     public String create(Integer id, String role) {
-        long exp = Instant.now().plus(minutes, java.time.temporal.ChronoUnit.MINUTES).getEpochSecond();
-        String h = b("{\"alg\":\"HS256\",\"typ\":\"JWT\"}"),
-                p = b("{\"sub\":\"" + id + "\",\"role\":\"" + role + "\",\"exp\":" + exp + "}");
-        return h + "." + p + "." + sign(h + "." + p);
+
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException(
+                    "El identificador del usuario no es válido.");
+        }
+
+        if (!ROLES_VALIDOS.contains(role)) {
+            throw new IllegalArgumentException(
+                    "El rol del usuario no es válido.");
+        }
+
+        Instant ahora = Instant.now();
+
+        return Jwts.builder()
+                .subject(id.toString())
+                .claim("role", role)
+                .issuedAt(Date.from(ahora))
+                .expiration(Date.from(ahora.plus(minutes, ChronoUnit.MINUTES)))
+                .signWith(key, Jwts.SIG.HS256)
+                .compact();
     }
 
     public Optional<Integer> validate(String token) {
+
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
+
         try {
-            String[] a = token.split("\\.");
-            if (a.length != 3 || !sign(a[0] + "." + a[1]).equals(a[2]))
+            Claims claims = Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+
+            String subject = claims.getSubject();
+            String role = claims.get("role", String.class);
+
+            if (subject == null
+                    || !subject.matches("[1-9]\\d*")
+                    || !ROLES_VALIDOS.contains(role)
+                    || claims.getExpiration() == null) {
                 return Optional.empty();
-            String p = new String(Base64.getUrlDecoder().decode(a[1]), StandardCharsets.UTF_8);
-            long exp = Long.parseLong(p.replaceAll(".*\\\"exp\\\":(\\d+).*", "$1"));
-            if (exp < Instant.now().getEpochSecond())
-                return Optional.empty();
-            return Optional.of(Integer.valueOf(p.replaceAll(".*\\\"sub\\\":\\\"(\\d+)\\\".*", "$1")));
-        } catch (Exception e) {
+            }
+
+            return Optional.of(Integer.valueOf(subject));
+
+        } catch (JwtException | IllegalArgumentException | ArithmeticException e) {
             return Optional.empty();
         }
     }

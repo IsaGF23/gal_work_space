@@ -24,6 +24,5 @@ public record MensajeCreateDTO(
 
     @NotNull
     @Valid
-    DestinatariosDTO destinatarios
-
-) {}
+    DestinatariosDTO destinatarios) {
+}

@@ -5,4 +5,3 @@ public record TelefonoResponseDTO(
     Integer personaId, 
     String numero) {
 }
-

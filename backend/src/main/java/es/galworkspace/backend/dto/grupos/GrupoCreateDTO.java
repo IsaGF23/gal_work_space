@@ -6,8 +6,10 @@ import lombok.Builder;
 
 @Builder
 public record GrupoCreateDTO(
+
     @NotBlank 
     @Size(max = 30) 
     String nombre, 
+    
     List<Integer> empleados) {
 }

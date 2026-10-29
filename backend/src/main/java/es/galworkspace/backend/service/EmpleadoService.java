@@ -18,26 +18,26 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class EmpleadoService {
 
-    private final EmpleadoRepository er;
-    private final PersonaRepository pr;
-    private final UsuarioRepository ur;
-    private final TelefonoRepository tr;
-    private final EmailRepository mr;
-    private final GrupoRepository gr;
-    private final EmpleadoGrupoRepository egr;
-    private final PasswordEncoder pe;
+    private final EmpleadoRepository empleadoRepo;
+    private final PersonaRepository personaRepo;
+    private final UsuarioRepository usuarioRepo;
+    private final TelefonoRepository telefonoRepo;
+    private final EmailRepository emailRepo;
+    private final GrupoRepository grupoRepo;
+    private final EmpleadoGrupoRepository empleadoGrupoRepo;
+    private final PasswordEncoder passwordEncoder;
     private final EmpleadoMapper empleadoMapper;
 
     @Transactional(readOnly = true)
     public List<EmpleadoResponseDTO> obtenerEmpleados() {
-        return er.findAllByOrderByIdAsc()
+        return empleadoRepo.findAllByOrderByIdAsc()
                 .stream()
                 .map(this::construirRespuestaEmpleado)
                 .toList();
     }
 
     public Empleado obtenerEmpleado(Integer id) {
-        return er.findById(id).orElseThrow(() -> ApiException.notFound("Empleado no encontrado."));
+        return empleadoRepo.findById(id).orElseThrow(() -> ApiException.notFound("Empleado no encontrado."));
     }
 
     @Transactional(readOnly = true)
@@ -46,139 +46,165 @@ public class EmpleadoService {
     }
 
     @Transactional
-    public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO d) {
-        Persona p = new Persona();
-        p.setNombre(d.nombre());
-        p.setApellido1(d.apellido1());
-        p.setApellido2(d.apellido2());
-        p.setDocIdentificacion(d.docIdentificacion());
-        p.setDireccion(d.direccion());
-        pr.save(p);
-        Empleado e = empleadoMapper.toEntity(p, d);
-        er.save(e);
-        String base = (d.nombre() + "_" + d.apellido1()).toLowerCase().replaceAll("[^a-z0-9_]", "");
-        String u = base;
+    public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO dto) {
+        
+        Persona persona = new Persona();
+        persona.setNombre(dto.nombre());
+        persona.setApellido1(dto.apellido1());
+        persona.setApellido2(dto.apellido2());
+        persona.setDocIdentificacion(dto.docIdentificacion());
+        persona.setDireccion(dto.direccion());
+        personaRepo.save(persona);
+
+        Empleado empleado = empleadoMapper.toEntity(persona, dto);
+        empleadoRepo.save(empleado);
+
+        String base = (dto.nombre() + "_" + dto.apellido1()).toLowerCase().replaceAll("[^a-z0-9_]", "");
+        String username = base;
         int n = 1;
-        while (ur.existsByUsername(u))
-            u = base + (n++);
-        Usuario a = new Usuario();
-        a.setEmpleado(e);
-        a.setUsername(u);
-        a.setEmailAcceso(u + "@gws.es");
-        a.setPasswordHash(pe.encode("1234"));
-        a.setRol(Rol.valueOf(d.rol()));
-        ur.save(a);
-        Telefono t = new Telefono();
-        t.setPersona(p);
-        t.setNumero(d.telefono());
-        tr.save(t);
-        Email em = new Email();
-        em.setPersona(p);
-        em.setEmail(d.emailContacto());
-        mr.save(em);
-        Grupo general = gr.findByTipo(TipoGrupo.general).orElseGet(() -> {
-            Grupo x = new Grupo();
-            x.setNombreGrupo("Grupo general");
-            x.setRefGrupo("gr_general");
-            x.setTipo(TipoGrupo.general);
-            return gr.save(x);
+
+        while (usuarioRepo.existsByUsername(username))
+            username = base + (n++);
+
+        Usuario usuario = new Usuario();
+        usuario.setEmpleado(empleado);
+        usuario.setUsername(username);
+        usuario.setEmailAcceso(username + "@gws.es");
+        usuario.setPasswordHash(passwordEncoder.encode("1234"));
+        usuario.setRol(Rol.valueOf(dto.rol()));
+        usuarioRepo.save(usuario);
+
+        Telefono telefono = new Telefono();
+        telefono.setPersona(persona);
+        telefono.setNumero(dto.telefono());
+        telefonoRepo.save(telefono);
+
+        Email email = new Email();
+        email.setPersona(persona);
+        email.setEmail(dto.emailContacto());
+        emailRepo.save(email);
+
+        Grupo general = grupoRepo.findByTipo(TipoGrupo.general).orElseGet(() -> {
+            Grupo grupo = new Grupo();
+            grupo.setNombreGrupo("Grupo general");
+            grupo.setRefGrupo("gr_general");
+            grupo.setTipo(TipoGrupo.general);
+            return grupoRepo.save(grupo);
         });
-        asociarEmpleadoAGrupo(e, general);
-        String personalName = obtenerNombreCompleto(p);
+
+        asociarEmpleadoAGrupo(empleado, general);
+
+        String personalName = obtenerNombreCompleto(persona);
         String personalRef = GeneradorReferenciaGrupo.fromName(personalName);
+
         if (personalName.length() > 30 || personalRef.length() > 30)
             throw ApiException.bad("El nombre del grupo personal no puede superar 30 caracteres.");
+
         Grupo personal = new Grupo();
         personal.setNombreGrupo(personalName);
         personal.setRefGrupo(personalRef);
         personal.setTipo(TipoGrupo.personal);
-        gr.save(personal);
-        asociarEmpleadoAGrupo(e, personal);
-        Grupo dep = gr.findById(d.grupoDepartamento())
+        grupoRepo.save(personal);
+
+        asociarEmpleadoAGrupo(empleado, personal);
+
+        Grupo dep = grupoRepo.findById(dto.grupoDepartamento())
                 .orElseThrow(() -> ApiException.notFound("Departamento no encontrado."));
+
         if (dep.getTipo() != TipoGrupo.departamento)
             throw ApiException.bad("El grupo indicado no es un departamento.");
-        asociarEmpleadoAGrupo(e, dep);
-        return construirRespuestaEmpleado(e);
+
+        asociarEmpleadoAGrupo(empleado, dep);
+
+        return construirRespuestaEmpleado(empleado);
     }
 
-    private void asociarEmpleadoAGrupo(Empleado e, Grupo g) {
-        var x = new EmpleadoGrupo();
-        x.setEmpleado(e);
-        x.setGrupo(g);
-        egr.save(x);
+    private void asociarEmpleadoAGrupo(Empleado empleado, Grupo grupo) {
+        EmpleadoGrupo empleadoGrupo = new EmpleadoGrupo();
+        empleadoGrupo.setEmpleado(empleado);
+        empleadoGrupo.setGrupo(grupo);
+        empleadoGrupoRepo.save(empleadoGrupo);
     }
 
     @Transactional
-    public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO d) {
-        Empleado e = obtenerEmpleado(id);
-        Persona p = e.getPersona();
-        p.setDireccion(d.direccion());
-        empleadoMapper.actualizarEntidad(e, d);
+    public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO dto) {
 
-        Usuario u = ur.findByEmpleadoId(id)
-            .orElseThrow(() ->
-                ApiException.notFound("Usuario del empleado no encontrado.")
-            );
+        Empleado empleado = obtenerEmpleado(id);
 
-        u.setRol(Rol.valueOf(d.rol()));
-        var tel = tr.findByPersonaId(p.getId());
-        if (!tel.isEmpty())
-            tel.get(0).setNumero(d.telefono());
-        var em = mr.findByPersonaId(p.getId());
-        if (!em.isEmpty())
-            em.get(0).setEmail(d.emailContacto());
-        Grupo dep = gr.findById(d.grupoDepartamento())
+        Persona persona = empleado.getPersona();
+
+        persona.setDireccion(dto.direccion());
+
+        empleadoMapper.actualizarEntidad(empleado, dto);
+
+        Usuario usuario = usuarioRepo.findByEmpleadoId(id)
+            .orElseThrow(() -> ApiException.notFound("Usuario del empleado no encontrado."));
+
+        usuario.setRol(Rol.valueOf(dto.rol()));
+
+        List<Telefono> telefono = telefonoRepo.findByPersonaId(persona.getId());
+
+        if (!telefono.isEmpty())
+            telefono.get(0).setNumero(dto.telefono());
+
+        List<Email> email = emailRepo.findByPersonaId(persona.getId());
+
+        if (!email.isEmpty())
+            email.get(0).setEmail(dto.emailContacto());
+
+        Grupo departamento = grupoRepo.findById(dto.grupoDepartamento())
                 .orElseThrow(() -> ApiException.notFound("Departamento no encontrado."));
-        if (dep.getTipo() != TipoGrupo.departamento)
+
+        if (departamento.getTipo() != TipoGrupo.departamento)
             throw ApiException.bad("El grupo indicado no es un departamento.");
 
-        var currentDepartment = egr.findByEmpleadoId(id).stream()
+        Optional<EmpleadoGrupo> currentDepartment = empleadoGrupoRepo.findByEmpleadoId(id).stream()
                 .filter(x -> x.getGrupo().getTipo() == TipoGrupo.departamento)
                 .findFirst();
-        if (currentDepartment.isEmpty() || !currentDepartment.get().getGrupo().getId().equals(dep.getId())) {
-            currentDepartment.ifPresent(egr::delete);
-            egr.flush();
-            asociarEmpleadoAGrupo(e, dep);
+
+        if (currentDepartment.isEmpty() || !currentDepartment.get().getGrupo().getId().equals(departamento.getId())) {
+            currentDepartment.ifPresent(empleadoGrupoRepo::delete);
+            empleadoGrupoRepo.flush();
+            asociarEmpleadoAGrupo(empleado, departamento);
         }
-        return construirRespuestaEmpleado(e);
+
+        return construirRespuestaEmpleado(empleado);
     }
 
     @Transactional
-    public void modificarEstado(Integer id, EstadoDTO d) {
-        obtenerEmpleado(id).setEstado(EstadoEmpleado.valueOf(d.estado()));
+    public void modificarEstado(Integer id, EstadoDTO dto) {
+        obtenerEmpleado(id).setEstado(EstadoEmpleado.valueOf(dto.estado()));
     }
 
 
-    private EmpleadoResponseDTO construirRespuestaEmpleado(Empleado e) {
-        Persona p = e.getPersona();
+    private EmpleadoResponseDTO construirRespuestaEmpleado(Empleado empleado) {
 
-        Usuario u = ur.findByEmpleadoId(e.getId())
-                .orElseThrow(() ->
-                    ApiException.notFound("Usuario del empleado no encontrado.")
-                );
+        Persona persona = empleado.getPersona();
 
-        List<String> telefonos = tr.findByPersonaId(p.getId())
+        Usuario usuario = usuarioRepo.findByEmpleadoId(empleado.getId())
+                .orElseThrow(() -> ApiException.notFound("Usuario del empleado no encontrado."));
+
+        List<String> telefonos = telefonoRepo.findByPersonaId(persona.getId())
                 .stream()
-                .map(t -> t.getNumero())
+                .map(telefono -> telefono.getNumero())
                 .toList();
 
-        List<String> emails = mr.findByPersonaId(p.getId())
+        List<String> emails = emailRepo.findByPersonaId(persona.getId())
                 .stream()
-                .map(m -> m.getEmail())
+                .map(email -> email.getEmail())
                 .toList();
 
-        List<Integer> grupos = egr.findByEmpleadoId(e.getId())
+        List<Integer> grupos = empleadoGrupoRepo.findByEmpleadoId(empleado.getId())
                 .stream()
                 .map(x -> x.getGrupo().getId())
                 .toList();
 
         return empleadoMapper.toDTO(
-            e,
-            u.getId(),
-            u.getUsername(),
-            u.getEmailAcceso(),
-            u.getRol().name(),
+            empleado,
+            usuario.getId(),
+            usuario.getUsername(),
+            usuario.getEmailAcceso(),
+            usuario.getRol().name(),
             telefonos,
             emails,
             grupos
@@ -186,8 +212,8 @@ public class EmpleadoService {
     }
 
 
-    private String obtenerNombreCompleto(Persona p) {
-        return Stream.of(p.getNombre(), p.getApellido1(), p.getApellido2())
+    private String obtenerNombreCompleto(Persona persona) {
+        return Stream.of(persona.getNombre(), persona.getApellido1(), persona.getApellido2())
                 .filter(Objects::nonNull)
                 .map(s -> s.trim())
                 .filter(s -> !s.isEmpty())

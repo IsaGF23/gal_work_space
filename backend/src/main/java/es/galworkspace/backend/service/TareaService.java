@@ -19,26 +19,25 @@ import java.util.*;
 @RequiredArgsConstructor
 public class TareaService {
 
-    private final UsuarioActivoService usuarioActivo;
-    private final GrupoRepository grupos;
-    private final EmpleadoRepository empleados;
-    private final EmpleadoGrupoRepository empleadoGrupoRelacion;
-    private final TareaRepository tareas;
-    private final GrupoTareaRepository grupoTareaRelacion;
-    private final TareaReceptorRepository tareaReceptorRelacion;
+    private final UsuarioActivoService usuarioActivoService;
+    private final GrupoRepository grupoRepo;
+    private final EmpleadoRepository empleadoRepo;
+    private final EmpleadoGrupoRepository empleadoGrupoRepo;
+    private final TareaRepository tareaRepo;
+    private final GrupoTareaRepository grupoTareaRepo;
+    private final TareaReceptorRepository tareaReceptorRepo;
     private final GrupoService grupoService;
     private final TareaMapper tareaMapper;
 
     @Transactional(readOnly = true)
     public List<TareaResponseDTO> obtenerTareas() {
-        Usuario usuario = usuarioActivo.get();
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
         Integer usuarioId = usuario.getId();
         Integer empleadoId = usuario.getEmpleado().getId();
 
-        return tareas.findAll().stream()
-                .filter(tarea ->
-                        tarea.getCreador().getId().equals(usuarioId)
-                        || tareaReceptorRelacion.findByTareaId(tarea.getId())
+        return tareaRepo.findAll().stream()
+                .filter(tarea -> tarea.getCreador().getId().equals(usuarioId)
+                        || tareaReceptorRepo.findByTareaId(tarea.getId())
                                 .stream()
                                 .anyMatch(receptor ->
                                         receptor.getEmpleado().getId().equals(empleadoId)))
@@ -48,26 +47,26 @@ public class TareaService {
 
     @Transactional(readOnly = true)
     public Tarea obtenerTarea(Integer id) {
-        return tareas.findById(id)
-                .orElseThrow(() ->
-                        ApiException.notFound("Tarea no encontrada."));
+        return tareaRepo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Tarea no encontrada."));
     }
 
     @Transactional(readOnly = true)
     public TareaResponseDTO getTareaResponseDTO(Integer id) {
+
         Tarea tarea = obtenerTarea(id);
+        
         comprobarAcceso(tarea);
         return construirRespuestaTarea(tarea);
     }
 
     private void comprobarAcceso(Tarea tarea) {
-        Usuario usuario = usuarioActivo.get();
 
-        boolean esCreador =
-                tarea.getCreador().getId().equals(usuario.getId());
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
 
-        boolean esDestinatario =
-                tareaReceptorRelacion.existsByTareaIdAndEmpleadoId(
+        boolean esCreador = tarea.getCreador().getId().equals(usuario.getId());
+
+        boolean esDestinatario = tareaReceptorRepo.existsByTareaIdAndEmpleadoId(
                         tarea.getId(),
                         usuario.getEmpleado().getId());
 
@@ -77,12 +76,11 @@ public class TareaService {
     }
 
     private TareaResponseDTO construirRespuestaTarea(Tarea tarea) {
-        return tareaMapper.toDTO(
-                tarea,
-                obtenerNombreCompleto(tarea.getCreador()));
+        return tareaMapper.toDTO( tarea, obtenerNombreCompleto(tarea.getCreador()));
     }
 
     private String obtenerNombreCompleto(Usuario usuario) {
+
         Persona persona = usuario.getEmpleado().getPersona();
 
         return persona.getNombre() + " "
@@ -98,12 +96,12 @@ public class TareaService {
         Tarea tarea = tareaMapper.toEntity(dto);
 
         tarea.setImportancia(Importancia.valueOf(dto.importancia()));
-        tarea.setCreador(usuarioActivo.get());
+        tarea.setCreador(usuarioActivoService.obtenerUsuarioActivo());
         tarea.setEstado(false);
         tarea.setCompletador(null);
         tarea.setFechaCompletada(null);
 
-        tareas.save(tarea);
+        tareaRepo.save(tarea);
 
         sincronizarGrupos(tarea, dto.destinatarios());
         sincronizarDestinatarios(tarea, dto.destinatarios());
@@ -124,13 +122,11 @@ public class TareaService {
 
         if (destinatarios.gruposDepartamento() != null) {
             for (Integer id : destinatarios.gruposDepartamento()) {
-                Grupo grupo = grupos.findById(id)
-                        .orElseThrow(() ->
-                                ApiException.notFound("Grupo no encontrado."));
+                Grupo grupo = grupoRepo.findById(id)
+                        .orElseThrow(() -> ApiException.notFound("Grupo no encontrado."));
 
                 if (grupo.getTipo() != TipoGrupo.departamento) {
-                    throw ApiException.bad(
-                            "Solo se admiten departamentos.");
+                    throw ApiException.bad("Solo se admiten departamentos.");
                 }
 
                 ids.add(id);
@@ -140,14 +136,12 @@ public class TareaService {
         return ids;
     }
 
-    private Set<Integer> obtenerEmpleadosDestinatarios(
-            DestinatariosDTO destinatarios) {
+    private Set<Integer> obtenerEmpleadosDestinatarios(DestinatariosDTO destinatarios) {
 
         Set<Integer> ids = new LinkedHashSet<>();
 
         for (Integer grupoId : obtenerGrupos(destinatarios)) {
-            ids.addAll(
-                    empleadoGrupoRelacion.findByGrupoId(grupoId)
+            ids.addAll(empleadoGrupoRepo.findByGrupoId(grupoId)
                             .stream()
                             .map(relacion -> relacion.getEmpleado().getId())
                             .toList());
@@ -158,73 +152,69 @@ public class TareaService {
         }
 
         if (ids.isEmpty()) {
-            throw ApiException.bad(
-                    "Debe existir al menos un destinatario efectivo.");
+            throw ApiException.bad("Debe existir al menos un destinatario efectivo.");
         }
 
         return ids;
     }
 
-    private void sincronizarGrupos(
-            Tarea tarea, DestinatariosDTO destinatarios) {
+    private void sincronizarGrupos(Tarea tarea, DestinatariosDTO destinatarios) {
 
         for (Integer grupoId : obtenerGrupos(destinatarios)) {
-            GrupoTarea relacion = new GrupoTarea();
-            relacion.setTarea(tarea);
-            relacion.setGrupo(grupos.findById(grupoId)
-                    .orElseThrow(() ->
-                            ApiException.notFound("Grupo no encontrado.")));
 
-            grupoTareaRelacion.save(relacion);
+            GrupoTarea relacion = new GrupoTarea();
+
+            relacion.setTarea(tarea);
+
+            relacion.setGrupo(grupoRepo.findById(grupoId)
+                    .orElseThrow(() -> ApiException.notFound("Grupo no encontrado.")));
+
+            grupoTareaRepo.save(relacion);
         }
     }
 
-    private void sincronizarDestinatarios(
-            Tarea tarea, DestinatariosDTO destinatarios) {
+    private void sincronizarDestinatarios(Tarea tarea, DestinatariosDTO destinatarios) {
 
-        for (Integer empleadoId :
-                obtenerEmpleadosDestinatarios(destinatarios)) {
+        for (Integer empleadoId : obtenerEmpleadosDestinatarios(destinatarios)) {
 
-            Empleado empleado = empleados.findById(empleadoId)
-                    .orElseThrow(() ->
-                            ApiException.notFound("Empleado no encontrado."));
+            Empleado empleado = empleadoRepo.findById(empleadoId)
+                    .orElseThrow(() -> ApiException.notFound("Empleado no encontrado."));
 
             TareaReceptor relacion = new TareaReceptor();
             relacion.setTarea(tarea);
             relacion.setEmpleado(empleado);
 
-            tareaReceptorRelacion.save(relacion);
+            tareaReceptorRepo.save(relacion);
         }
     }
 
     @Transactional
     public void eliminarTarea(Integer id) {
+
         Tarea tarea = obtenerTarea(id);
 
-        if (!tarea.getCreador().getId().equals(usuarioActivo.get().getId())) {
-            throw ApiException.forbidden(
-                    "Solo el creador puede borrar.");
+        if (!tarea.getCreador().getId().equals(usuarioActivoService.obtenerUsuarioActivo().getId())) {
+            throw ApiException.forbidden("Solo el creador puede borrar.");
         }
 
-        tareas.delete(tarea);
+        tareaRepo.delete(tarea);
     }
 
     @Transactional
     public TareaResponseDTO completarTarea(Integer id) {
-        Tarea tarea = obtenerTarea(id);
-        Usuario usuario = usuarioActivo.get();
 
-        boolean esDestinatario =
-                tareaReceptorRelacion.existsByTareaIdAndEmpleadoId(
-                        id, usuario.getEmpleado().getId());
+        Tarea tarea = obtenerTarea(id);
+
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
+
+        boolean esDestinatario = tareaReceptorRepo.existsByTareaIdAndEmpleadoId(id, usuario.getEmpleado().getId());
 
         if (!esDestinatario) {
             throw ApiException.forbidden("No eres destinatario.");
         }
 
         if (tarea.isEstado()) {
-            throw ApiException.conflict(
-                    "La tarea ya está completada.");
+            throw ApiException.conflict("La tarea ya está completada.");
         }
 
         tarea.setEstado(true);

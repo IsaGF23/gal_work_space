@@ -1,95 +1,139 @@
+
 package es.galworkspace.backend.security;
 
-import org.springframework.web.filter.OncePerRequestFilter;
-import es.galworkspace.backend.model.Usuario;
 import es.galworkspace.backend.repository.UsuarioRepository;
-import jakarta.servlet.*;
-import jakarta.servlet.http.*;
-import org.springframework.context.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.*;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.*;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.*;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.stereotype.Component;
-import org.springframework.web.cors.*;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
-import java.util.*;
+import java.util.List;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
+
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    UserDetailsService userDetailsService(UsuarioRepository r) {
+    UserDetailsService userDetailsService(UsuarioRepository repository) {
         return username -> {
             try {
-                return r.findById(Integer.valueOf(username))
-                        .map(u -> User.withUsername(u.getId().toString()).password(u.getPasswordHash())
-                                .authorities("ROLE_" + u.getRol().name().toUpperCase()).build())
-                        .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+                return repository.findById(Integer.valueOf(username))
+                    .map(usuario -> User
+                        .withUsername(usuario.getId().toString())
+                        .password(usuario.getPasswordHash())
+                        .authorities("ROLE_" + usuario.getRol().name().toUpperCase())
+                        .build())
+                    .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado."));
             } catch (NumberFormatException e) {
-                throw new UsernameNotFoundException("Identificador de usuario no válido");
+                throw new UsernameNotFoundException("Identificador de usuario no válido.");
             }
         };
     }
 
     @Bean
-    SecurityFilterChain chain(HttpSecurity h, JwtFilter f) {
+    SecurityFilterChain chain(HttpSecurity http, JwtFilter jwtFilter, SecurityErrorHandler securityErrorHandler) {
+
         try {
-            return h.csrf(c -> c.disable()).cors(c -> c.configurationSource(x -> {
-                var q = new CorsConfiguration();
-                q.setAllowedOrigins(List.of("http://localhost:3000", "http://localhost:5173"));
-                q.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-                q.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-                q.setAllowCredentials(true);
-                return q;
-            })).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .authorizeHttpRequests(a -> a
-                            .requestMatchers("/api/auth/login", "/error").permitAll().anyRequest().authenticated())
-                    .addFilterBefore(f, UsernamePasswordAuthenticationFilter.class)
-                    .exceptionHandling(e -> e
-                            .authenticationEntryPoint((req, res, x) -> res.sendError(HttpStatus.UNAUTHORIZED.value())))
-                    .build();
+            return http
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(request -> {
+                    CorsConfiguration configuration = new CorsConfiguration();
+
+                    configuration.setAllowedOrigins(List.of(
+                            "http://localhost:3000",
+                            "http://localhost:5173"
+                    ));
+
+                    configuration.setAllowedMethods(List.of(
+                            "GET", "POST", "PUT", "PATCH",
+                            "DELETE", "OPTIONS"
+                    ));
+
+                    configuration.setAllowedHeaders(List.of(
+                            "Authorization", "Content-Type"
+                    ));
+
+                    configuration.setAllowCredentials(true);
+
+                    return configuration;
+                }))
+                .sessionManagement(session -> session
+                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/api/auth/login", "/error").permitAll()
+                    .anyRequest().authenticated())
+                .exceptionHandling(exceptions -> exceptions
+                    .authenticationEntryPoint(securityErrorHandler)
+                    .accessDeniedHandler(securityErrorHandler))
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
+
         } catch (Exception e) {
-            throw new IllegalStateException(e);
+            throw new IllegalStateException("Error al configurar la seguridad.", e);
         }
     }
 }
 
 @Component
+@RequiredArgsConstructor
 class JwtFilter extends OncePerRequestFilter {
+
     private final JwtService jwt;
     private final UserDetailsService users;
 
-    JwtFilter(JwtService j, UserDetailsService u) {
-        jwt = j;
-        users = u;
-    }
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
 
-    protected void doFilterInternal(HttpServletRequest r, HttpServletResponse s, FilterChain c)
-            throws ServletException, IOException {
-        String h = r.getHeader("Authorization");
-        if (h != null && h.startsWith("Bearer "))
-            jwt.validate(h.substring(7)).ifPresent(id -> {
+        String authorization = request.getHeader("Authorization");
+
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            String token = authorization.substring(7);
+
+            jwt.validate(token).ifPresent(id -> {
                 try {
-                    var u = users.loadUserByUsername(id.toString());
+                    UserDetails user = users.loadUserByUsername(id.toString());
+
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        user,
+                        null,
+                        user.getAuthorities());
+
                     SecurityContextHolder.getContext()
-                            .setAuthentication(new UsernamePasswordAuthenticationToken(u, null, u.getAuthorities()));
-                } catch (Exception ignored) {
+                        .setAuthentication(authentication);
+
+                } catch (UsernameNotFoundException ignored) {
+                    SecurityContextHolder.clearContext();
                 }
             });
-        c.doFilter(r, s);
+        }
+
+        chain.doFilter(request, response);
     }
 }

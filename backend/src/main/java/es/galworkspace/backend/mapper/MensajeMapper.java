@@ -11,10 +11,7 @@ import es.galworkspace.backend.model.Mensaje;
 @Component
 public class MensajeMapper {
 
-    public MensajeResponseDTO toDTO(
-            Mensaje mensaje,
-            String nombreCreador,
-            Boolean leido) {
+    public MensajeResponseDTO toDTO(Mensaje mensaje, String nombreCreador, Boolean leido) {
 
         if (mensaje == null) {
             return null;

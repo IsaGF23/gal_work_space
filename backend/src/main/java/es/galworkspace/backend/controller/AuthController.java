@@ -1,36 +1,40 @@
+
 package es.galworkspace.backend.controller;
 
 import es.galworkspace.backend.dto.auth.LoginDTO;
-import es.galworkspace.backend.service.*;
+import es.galworkspace.backend.dto.auth.UsuarioActivoResponseDTO;
+import es.galworkspace.backend.model.Persona;
+import es.galworkspace.backend.model.Usuario;
+import es.galworkspace.backend.service.AuthService;
+import es.galworkspace.backend.service.UsuarioActivoService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class AuthController {
-    private final AuthService s;
-    private final UsuarioActivoService current;
 
-    public AuthController(AuthService s, UsuarioActivoService current) {
-        this.s = s;
-        this.current = current;
-    }
+    private final AuthService authService;
+    private final UsuarioActivoService usuarioActivoService;
 
     @PostMapping("/login")
-    public Object login(@Valid @RequestBody LoginDTO d) {
-        return s.login(d);
+    public Object login(@Valid @RequestBody LoginDTO loginDTO) {
+        return authService.login(loginDTO);
     }
 
-    @GetMapping("/me")
-    public Object me() {
-        var u = current.get();
-        var p = u.getEmpleado().getPersona();
-        return new Object() {
-            public final Integer usuarioId = u.getId();
-            public final String username = u.getUsername();
-            public final String rol = u.getRol().name();
-            public final Integer empleadoId = u.getEmpleado().getId();
-            public final String nombreCompleto = p.getNombre() + " " + p.getApellido1();
-        };
+    @GetMapping("/usuario-activo")
+    public UsuarioActivoResponseDTO getUsuarioActivo() {
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
+        Persona persona = usuario.getEmpleado().getPersona();
+
+        return new UsuarioActivoResponseDTO(
+                usuario.getId(),
+                usuario.getUsername(),
+                usuario.getRol().name(),
+                usuario.getEmpleado().getId(),
+                persona.getNombre() + " " + persona.getApellido1()
+        );
     }
 }

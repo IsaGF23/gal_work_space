@@ -5,6 +5,6 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "nombre": "Atención a las trassss",
+  "nombre": "Atención a las stres",
   "empleados": [3, 4, 5]
 }

@@ -4,7 +4,6 @@ import es.galworkspace.backend.dto.empleados.*;
 import es.galworkspace.backend.service.EmpleadoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -28,18 +27,18 @@ class EmpleadoController {
     }
 
     @PostMapping
-    public EmpleadoResponseDTO createEmpleado(@Valid @RequestBody EmpleadoCreateDTO d) {
-        return empleadoService.crearEmpleado(d);
+    public EmpleadoResponseDTO createEmpleado(@Valid @RequestBody EmpleadoCreateDTO dto) {
+        return empleadoService.crearEmpleado(dto);
     }
 
     @PutMapping("/{id}")
-    public EmpleadoResponseDTO updateEmpleado(@PathVariable Integer id, @Valid @RequestBody EmpleadoUpdateDTO d) {
-        return empleadoService.actualizarEmpleado(id, d);
+    public EmpleadoResponseDTO updateEmpleado(@PathVariable Integer id, @Valid @RequestBody EmpleadoUpdateDTO dto) {
+        return empleadoService.actualizarEmpleado(id, dto);
     }
 
     @PatchMapping("/{id}/estado")
-    public void updateEstado(@PathVariable Integer id, @Valid @RequestBody EstadoDTO d) {
-        empleadoService.modificarEstado(id, d);
+    public void updateEstado(@PathVariable Integer id, @Valid @RequestBody EstadoDTO dto) {
+        empleadoService.modificarEstado(id, dto);
     }
 
 }

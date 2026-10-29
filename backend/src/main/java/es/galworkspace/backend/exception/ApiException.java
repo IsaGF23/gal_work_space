@@ -2,32 +2,37 @@ package es.galworkspace.backend.exception;
 
 import org.springframework.http.HttpStatus;
 
+/* Esta clase centraliza la creación de errores para todo tipo de excepciones. */
 public class ApiException extends RuntimeException {
     
     private final HttpStatus status;
 
-    public ApiException(HttpStatus s, String m) {
-        super(m);
-        status = s;
+    public ApiException(HttpStatus estado, String msg) {
+        super(msg);
+        status = estado;
     }
 
     public HttpStatus getStatus() {
         return status;
     }
 
-    public static ApiException bad(String m) {
-        return new ApiException(HttpStatus.BAD_REQUEST, m);
+    public static ApiException bad(String msg) {
+        return new ApiException(HttpStatus.BAD_REQUEST, msg);
     }
 
-    public static ApiException notFound(String m) {
-        return new ApiException(HttpStatus.NOT_FOUND, m);
+    public static ApiException notFound(String msg) {
+        return new ApiException(HttpStatus.NOT_FOUND, msg);
     }
 
-    public static ApiException forbidden(String m) {
-        return new ApiException(HttpStatus.FORBIDDEN, m);
+    public static ApiException forbidden(String msg) {
+        return new ApiException(HttpStatus.FORBIDDEN, msg);
     }
 
-    public static ApiException conflict(String m) {
-        return new ApiException(HttpStatus.CONFLICT, m);
+    public static ApiException conflict(String msg) {
+        return new ApiException(HttpStatus.CONFLICT, msg);
+    }
+
+    public static ApiException unauthorized(String msg) {
+        return new ApiException(HttpStatus.UNAUTHORIZED, msg);
     }
 }

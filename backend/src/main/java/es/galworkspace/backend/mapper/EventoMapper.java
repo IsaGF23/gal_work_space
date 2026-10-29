@@ -10,9 +10,7 @@ import es.galworkspace.backend.model.Evento;
 @Component
 public class EventoMapper {
 
-    public EventoResponseDTO toDTO(
-            Evento evento,
-            String nombreCreador) {
+    public EventoResponseDTO toDTO(Evento evento, String nombreCreador) {
 
         if (evento == null) {
             return null;

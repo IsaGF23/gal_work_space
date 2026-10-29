@@ -3,8 +3,10 @@ package es.galworkspace.backend.service;
 import java.text.Normalizer;
 import java.util.Locale;
 
+// Genera referencias para los grupos a partir de su nombre.
 final class GeneradorReferenciaGrupo {
     
+    // Impide crear instancias de esta clase de utilidad.
     private GeneradorReferenciaGrupo() {
     }
 

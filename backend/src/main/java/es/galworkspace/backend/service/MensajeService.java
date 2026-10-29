@@ -19,30 +19,29 @@ import java.util.*;
 @RequiredArgsConstructor
 public class MensajeService {
 
-    private final UsuarioActivoService usuarioActivo;
-    private final GrupoRepository grupos;
-    private final EmpleadoRepository empleados;
-    private final EmpleadoGrupoRepository empleadoGrupoRelacion;
-    private final MensajeRepository mensajes;
-    private final GrupoMensajeRepository grupoMensajeRelacion;
-    private final MensajeReceptorRepository mensajeReceptorRelacion;
+    private final UsuarioActivoService usuarioActivoService;
+    private final GrupoRepository grupoRepo;
+    private final EmpleadoRepository empleadoRepo;
+    private final EmpleadoGrupoRepository empleadoGrupoRepo;
+    private final MensajeRepository mensajeRepo;
+    private final GrupoMensajeRepository grupoMensajeRepo;
+    private final MensajeReceptorRepository mensajeReceptorRepo;
     private final GrupoService grupoService;
     private final MensajeMapper mensajeMapper;
 
     @Transactional(readOnly = true)
     public List<MensajeResponseDTO> obtenerMensajes() {
-        Usuario usuario = usuarioActivo.get();
+
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
         Integer usuarioId = usuario.getId();
         Integer empleadoId = usuario.getEmpleado().getId();
 
-        return mensajes.findAll().stream()
-                .filter(mensaje ->
-                        mensaje.getCreador().getId().equals(usuarioId)
-                        || mensajeReceptorRelacion
+        return mensajeRepo.findAll().stream()
+                .filter(mensaje -> mensaje.getCreador().getId().equals(usuarioId)
+                        || mensajeReceptorRepo
                                 .findByMensajeId(mensaje.getId())
                                 .stream()
-                                .anyMatch(receptor ->
-                                        receptor.getEmpleado().getId()
+                                .anyMatch(receptor -> receptor.getEmpleado().getId()
                                                 .equals(empleadoId)))
                 .map(this::construirRespuestaMensaje)
                 .toList();
@@ -50,14 +49,13 @@ public class MensajeService {
 
     @Transactional(readOnly = true)
     public Mensaje obtenerMensaje(Integer id) {
-        return mensajes.findById(id)
-                .orElseThrow(() ->
-                        ApiException.notFound(
-                                "Mensaje no encontrado."));
+        return mensajeRepo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Mensaje no encontrado."));
     }
 
     @Transactional(readOnly = true)
     public MensajeResponseDTO getMensajeResponseDTO(Integer id) {
+        
         Mensaje mensaje = obtenerMensaje(id);
         comprobarAcceso(mensaje);
 
@@ -65,46 +63,33 @@ public class MensajeService {
     }
 
     private void comprobarAcceso(Mensaje mensaje) {
-        Usuario usuario = usuarioActivo.get();
 
-        boolean esCreador =
-                mensaje.getCreador().getId().equals(usuario.getId());
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
+
+        boolean esCreador = mensaje.getCreador().getId().equals(usuario.getId());
 
         boolean esDestinatario =
-                mensajeReceptorRelacion
-                        .existsByMensajeIdAndEmpleadoId(
-                                mensaje.getId(),
-                                usuario.getEmpleado().getId());
+                mensajeReceptorRepo.existsByMensajeIdAndEmpleadoId(mensaje.getId(), usuario.getEmpleado().getId());
 
         if (!esCreador && !esDestinatario) {
-            throw ApiException.notFound(
-                    "Mensaje no encontrado.");
+            throw ApiException.notFound("Mensaje no encontrado.");
         }
     }
 
-    private MensajeResponseDTO construirRespuestaMensaje(
-            Mensaje mensaje) {
+    private MensajeResponseDTO construirRespuestaMensaje(Mensaje mensaje) {
 
-        Usuario usuario = usuarioActivo.get();
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
 
-        Optional<MensajeReceptor> receptor =
-                mensajeReceptorRelacion
-                        .findByMensajeIdAndEmpleadoId(
-                                mensaje.getId(),
-                                usuario.getEmpleado().getId());
+        Optional<MensajeReceptor> receptor = 
+                mensajeReceptorRepo.findByMensajeIdAndEmpleadoId(mensaje.getId(), usuario.getEmpleado().getId());
 
-        Boolean leido = receptor
-                .map(relacion ->
-                        relacion.getFechaLectura() != null)
-                .orElse(null);
+        Boolean leido = receptor.map(relacion -> relacion.getFechaLectura() != null).orElse(null);
 
-        return mensajeMapper.toDTO(
-                mensaje,
-                obtenerNombreCompleto(mensaje.getCreador()),
-                leido);
+        return mensajeMapper.toDTO(mensaje, obtenerNombreCompleto(mensaje.getCreador()), leido);
     }
 
     private String obtenerNombreCompleto(Usuario usuario) {
+        
         Persona persona = usuario.getEmpleado().getPersona();
 
         return persona.getNombre() + " "
@@ -116,13 +101,12 @@ public class MensajeService {
     }
 
     @Transactional
-    public MensajeResponseDTO crearMensaje(
-            MensajeCreateDTO dto) {
+    public MensajeResponseDTO crearMensaje(MensajeCreateDTO dto) {
 
         Mensaje mensaje = mensajeMapper.toEntity(dto);
-        mensaje.setCreador(usuarioActivo.get());
+        mensaje.setCreador(usuarioActivoService.obtenerUsuarioActivo());
 
-        mensajes.save(mensaje);
+        mensajeRepo.save(mensaje);
 
         sincronizarGrupos(mensaje, dto.destinatarios());
         sincronizarDestinatarios(mensaje, dto.destinatarios());
@@ -130,12 +114,10 @@ public class MensajeService {
         return construirRespuestaMensaje(mensaje);
     }
 
-    private Set<Integer> obtenerGrupos(
-            DestinatariosDTO destinatarios) {
+    private Set<Integer> obtenerGrupos(DestinatariosDTO destinatarios) {
 
         if (destinatarios == null) {
-            throw ApiException.bad(
-                    "Debe indicar destinatarios.");
+            throw ApiException.bad("Debe indicar destinatarios.");
         }
 
         Set<Integer> ids = new LinkedHashSet<>();
@@ -146,14 +128,11 @@ public class MensajeService {
 
         if (destinatarios.gruposDepartamento() != null) {
             for (Integer id : destinatarios.gruposDepartamento()) {
-                Grupo grupo = grupos.findById(id)
-                        .orElseThrow(() ->
-                                ApiException.notFound(
-                                        "Grupo no encontrado."));
+
+                Grupo grupo = grupoRepo.findById(id).orElseThrow(() -> ApiException.notFound("Grupo no encontrado."));
 
                 if (grupo.getTipo() != TipoGrupo.departamento) {
-                    throw ApiException.bad(
-                            "Solo se admiten departamentos.");
+                    throw ApiException.bad("Solo se admiten departamentos.");
                 }
 
                 ids.add(id);
@@ -163,17 +142,15 @@ public class MensajeService {
         return ids;
     }
 
-    private Set<Integer> obtenerEmpleadosDestinatarios(
-            DestinatariosDTO destinatarios) {
+    private Set<Integer> obtenerEmpleadosDestinatarios(DestinatariosDTO destinatarios) {
 
         Set<Integer> ids = new LinkedHashSet<>();
 
         for (Integer grupoId : obtenerGrupos(destinatarios)) {
             ids.addAll(
-                    empleadoGrupoRelacion.findByGrupoId(grupoId)
+                    empleadoGrupoRepo.findByGrupoId(grupoId)
                             .stream()
-                            .map(relacion ->
-                                    relacion.getEmpleado().getId())
+                            .map(relacion -> relacion.getEmpleado().getId())
                             .toList());
         }
 
@@ -182,48 +159,40 @@ public class MensajeService {
         }
 
         if (ids.isEmpty()) {
-            throw ApiException.bad(
-                    "Debe existir al menos un destinatario efectivo.");
+            throw ApiException.bad("Debe existir al menos un destinatario efectivo.");
         }
 
         return ids;
     }
 
-    private void sincronizarGrupos(
-            Mensaje mensaje,
-            DestinatariosDTO destinatarios) {
+    private void sincronizarGrupos(Mensaje mensaje, DestinatariosDTO destinatarios) {
 
         for (Integer grupoId : obtenerGrupos(destinatarios)) {
-            Grupo grupo = grupos.findById(grupoId)
-                    .orElseThrow(() ->
-                            ApiException.notFound(
-                                    "Grupo no encontrado."));
+            Grupo grupo = grupoRepo.findById(grupoId)
+                    .orElseThrow(() -> ApiException.notFound("Grupo no encontrado."));
 
             GrupoMensaje relacion = new GrupoMensaje();
+
             relacion.setMensaje(mensaje);
             relacion.setGrupo(grupo);
 
-            grupoMensajeRelacion.save(relacion);
+            grupoMensajeRepo.save(relacion);
         }
     }
 
-    private void sincronizarDestinatarios(
-            Mensaje mensaje,
-            DestinatariosDTO destinatarios) {
+    private void sincronizarDestinatarios(Mensaje mensaje, DestinatariosDTO destinatarios) {
 
-        for (Integer empleadoId :
-                obtenerEmpleadosDestinatarios(destinatarios)) {
+        for (Integer empleadoId : obtenerEmpleadosDestinatarios(destinatarios)) {
 
-            Empleado empleado = empleados.findById(empleadoId)
-                    .orElseThrow(() ->
-                            ApiException.notFound(
-                                    "Empleado no encontrado."));
+            Empleado empleado = empleadoRepo.findById(empleadoId)
+                    .orElseThrow(() -> ApiException.notFound("Empleado no encontrado."));
 
             MensajeReceptor relacion = new MensajeReceptor();
+
             relacion.setMensaje(mensaje);
             relacion.setEmpleado(empleado);
 
-            mensajeReceptorRelacion.save(relacion);
+            mensajeReceptorRepo.save(relacion);
         }
     }
 
@@ -231,29 +200,22 @@ public class MensajeService {
     public void eliminarMensaje(Integer id) {
         Mensaje mensaje = obtenerMensaje(id);
 
-        if (!mensaje.getCreador().getId()
-                .equals(usuarioActivo.get().getId())) {
-            throw ApiException.forbidden(
-                    "Solo el creador puede borrar.");
+        if (!mensaje.getCreador().getId().equals(usuarioActivoService.obtenerUsuarioActivo().getId())) {
+            throw ApiException.forbidden("Solo el creador puede borrar.");
         }
 
-        mensajes.delete(mensaje);
+        mensajeRepo.delete(mensaje);
     }
 
     @Transactional
     public void marcarComoLeido(Integer id) {
         obtenerMensaje(id);
 
-        Usuario usuario = usuarioActivo.get();
+        Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
 
-        MensajeReceptor receptor =
-                mensajeReceptorRelacion
-                        .findByMensajeIdAndEmpleadoId(
-                                id,
-                                usuario.getEmpleado().getId())
-                        .orElseThrow(() ->
-                                ApiException.notFound(
-                                        "No eres destinatario."));
+        MensajeReceptor receptor = mensajeReceptorRepo
+                        .findByMensajeIdAndEmpleadoId(id, usuario.getEmpleado().getId())
+                        .orElseThrow(() -> ApiException.notFound("No eres destinatario."));
 
         if (receptor.getFechaLectura() == null) {
             receptor.setFechaLectura(OffsetDateTime.now());

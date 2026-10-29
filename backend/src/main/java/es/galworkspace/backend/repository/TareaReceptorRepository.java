@@ -7,5 +7,5 @@ import java.util.*;
 public interface TareaReceptorRepository extends JpaRepository<TareaReceptor, Integer> {
     List<TareaReceptor> findByTareaId(Integer id);
 
-    boolean existsByTareaIdAndEmpleadoId(Integer t, Integer e);
+    boolean existsByTareaIdAndEmpleadoId(Integer tareaId, Integer empleadoId);
 }

@@ -4,12 +4,9 @@ package es.galworkspace.backend.controller;
 import es.galworkspace.backend.dto.contenidos.TareaCreateDTO;
 import es.galworkspace.backend.dto.contenidos.TareaResponseDTO;
 import es.galworkspace.backend.service.TareaService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -30,8 +27,7 @@ class TareaController {
     }
 
     @PostMapping
-    public TareaResponseDTO createTarea(
-            @Valid @RequestBody TareaCreateDTO dto) {
+    public TareaResponseDTO createTarea(@Valid @RequestBody TareaCreateDTO dto) {
         return tareaService.crearTarea(dto);
     }
 
