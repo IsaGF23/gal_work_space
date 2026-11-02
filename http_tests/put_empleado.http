@@ -6,8 +6,8 @@ Content-Type: application/json
 
 {
   "direccion": "Rúa Real, 10",
-  "estado": "activo",
-  "sueldo": 1100.00,
+  "estado": "vacaciones",
+  "sueldo": 700.00,
   "foto": "/images/empleados/empleado_36.jpg",
   "grupoDepartamento": 34,
   "rol": "user",

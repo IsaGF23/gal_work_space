@@ -1,4 +1,4 @@
 @token = {{$dotenv TOKEN}}
 
-DELETE http://localhost:8080/api/eventos/8
+DELETE http://localhost:8080/api/tareas/18
 Authorization: Bearer {{token}}

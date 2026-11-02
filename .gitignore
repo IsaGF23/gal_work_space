@@ -1,3 +1,4 @@
+
 # ==========================================
 # SECRETOS Y VARIABLES DE ENTORNO
 # ==========================================
@@ -11,10 +12,14 @@
 *.p12
 *.pfx
 
+# Archivos de credenciales
+credentials/
+secrets/
+
 # ==========================================
 # DOCUMENTACIÓN PRIVADA O GENERADA
 # ==========================================
-/doc/
+doc/
 
 # ==========================================
 # JAVA / MAVEN / SPRING BOOT
@@ -33,7 +38,6 @@ replay_pid*
 # Logs
 *.log
 logs/
-
 
 # ==========================================
 # VISUAL STUDIO CODE
@@ -57,8 +61,6 @@ coverage/
 # DOCKER Y DATOS LOCALES
 # ==========================================
 # No ignorar docker-compose.yml ni Dockerfiles.
-# Ignorar solo datos persistentes locales si están dentro
-# de carpetas del proyecto.
 postgres_data/
 pgadmin_data/
 docker-data/

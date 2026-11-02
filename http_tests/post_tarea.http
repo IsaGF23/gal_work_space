@@ -10,7 +10,7 @@ Content-Type: application/json
   "importancia": "medio",
   "destinatarios": {
     "paraGeneral": false,
-    "gruposDepartamento": [33],
+    "gruposDepartamento": [32],
     "empleados": []
   }
 }
