@@ -1,0 +1,5 @@
+import type { UsuarioSesion } from '../types'
+interface Props { usuario: UsuarioSesion; vista: string; cambiarVista: (vista: string) => void; cerrarSesion: () => void }
+export function BarraNavegacion({ usuario, vista, cambiarVista, cerrarSesion }: Props) {
+  return <header className="barra px-3 py-2"><button className="marca" onClick={() => cambiarVista('inicio')}>GWS</button><nav className="d-flex gap-2 align-items-center flex-wrap"><button className="btn btn-link nav-inicio" onClick={() => cambiarVista('inicio')}><i className="bi bi-house-fill" /> Inicio</button>{vista !== 'inicio' && <button className="btn btn-link" onClick={() => cambiarVista('inicio')}>Home</button>}{usuario.rol === 'admin' && vista !== 'gestion' && <button className="btn btn-primary" onClick={() => cambiarVista('gestion')}>Gestión</button>}</nav><div className="ms-auto d-flex align-items-center gap-3"><span className="d-none d-md-inline">{usuario.nombreCompleto} <small>({usuario.rol})</small></span><button className="btn btn-primary" onClick={cerrarSesion}>Logout</button></div></header>
+}

@@ -1,0 +1,21 @@
+:root { --lila: #dfa0ee; --lila-claro: #f8edfb; --azul: #526ff2; --tinta: #16048d; }
+* { box-sizing: border-box; }
+body { background: #fff; color: #161616; }
+button { border-radius: .75rem !important; }
+.app-shell { min-height: 100svh; max-width: 1280px; margin: auto; display: flex; flex-direction: column; border-inline: 1px solid #111; }
+.barra { min-height: 74px; background: var(--lila); display: flex; align-items: center; gap: 1.2rem; border-bottom: 1px solid #111; }
+.marca, .logo-grande { border: 0; background: var(--azul); color: #fff; width: 58px; height: 58px; border-radius: 50%; font-weight: 700; letter-spacing: .06em; }
+.nav-inicio { color: #111 !important; font-size: 1.15rem; }
+.main { flex: 1; padding: 2rem; }
+.inicio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; max-width: 1000px; margin: 3rem auto; }
+.tarjeta-inicio { min-height: 230px; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; color: var(--tinta); font-size: clamp(1.6rem, 4vw, 3.3rem); transition: transform .15s; }
+.tarjeta-inicio:hover { transform: translateY(-3px); }
+.tarjeta-inicio i { font-size: 2rem; }
+.lila { background: var(--lila); } .gris { background: #d8d8d8; color: #555; }
+footer { background: var(--lila); padding: .75rem; text-align: center; }
+.subbarra { background: var(--lila-claro); margin: -2rem -2rem 2rem; padding: .75rem 2rem; display: flex; align-items: center; justify-content: space-between; } h1 { color: var(--tinta); font-size: 1.7rem; margin: 0; text-transform: uppercase; }
+.lista, .panel { background: var(--lila-claro); border-radius: 1rem; padding: 1.5rem; } .fila { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; margin-bottom: .8rem; border-radius: 1rem; } .fila > div:first-child { display: grid; grid-template-columns: 130px minmax(120px, 1.4fr) minmax(100px, 1fr); align-items: center; gap: 1rem; flex: 1; } .fila strong { font-size: 1.1rem; } .fila-acciones { display: flex; gap: .6rem; align-items: center; } .importancia-urgente { background: #f8b9bb; } .importancia-importante { background: #ffe8b0; } .importancia-medio { background: #cce7c0; } .importancia-bajo { background: #e9e9e9; } .evento-fila { background: #e6c1ee; }
+.login { min-height: 100svh; display: grid; place-items: center; background: #fff; padding: 1rem; } .login-card { border: 2px solid #111; border-radius: 1rem; width: min(100%, 650px); min-height: 620px; padding: 4rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 1.2rem; text-align: center; } .logo-grande { align-self: center; display: grid; place-items: center; font-size: 1.2rem; } .login-card h1 { text-transform: none; color: #111; font-size: 2rem; }
+.modal-fondo { position: fixed; inset: 0; background: #0008; display: grid; place-items: center; padding: 1rem; z-index: 10; } .modal-contenido { background: #fff; border-radius: 1rem; width: min(100%, 620px); padding: 1.5rem; max-height: 90svh; overflow: auto; } .modal-contenido h2 { color: var(--tinta); }
+.admin-fila { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid #ddd; } .admin-fila span { display: grid; } .admin-fila small { color: #666; }
+@media (max-width: 700px) { .barra { flex-wrap: wrap; } .barra > div:last-child { margin-left: 0 !important; width: 100%; justify-content: space-between; } .main { padding: 1rem; } .inicio { grid-template-columns: 1fr; gap: 1rem; margin: 1rem auto; } .tarjeta-inicio { min-height: 140px; } .subbarra { margin: -1rem -1rem 1rem; padding: .75rem 1rem; } .fila { align-items: stretch; flex-direction: column; } .fila > div:first-child { grid-template-columns: 1fr 1fr; } .fila-acciones { justify-content: flex-end; flex-wrap: wrap; } .login-card { min-height: 500px; padding: 2rem 1rem; } }

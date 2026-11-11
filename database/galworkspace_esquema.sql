@@ -1,3 +1,6 @@
+
+
+
 -- ============================================================
 -- Gal Work Space
 -- Esquema inicial de base de datos para PostgreSQL 17
