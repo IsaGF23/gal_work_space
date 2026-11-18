@@ -4,6 +4,8 @@ import es.galworkspace.backend.dto.grupos.*;
 import es.galworkspace.backend.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
@@ -37,6 +39,7 @@ class GrupoController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteGrupo(@PathVariable Integer id) {
         grupoService.eliminarGrupo(id);
     }

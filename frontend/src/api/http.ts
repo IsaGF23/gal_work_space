@@ -21,7 +21,8 @@ export async function peticionHttp<T>(ruta: string, opciones: RequestInit = {},)
   if (!respuesta.ok) {
     let error: { message?: string } = {};
     try {
-      error = await respuesta.json();
+      const cuerpo = await respuesta.text();
+      if (cuerpo.trim()) error = JSON.parse(cuerpo) as { message?: string };
     } catch {
       /* respuesta sin JSON */
     }
@@ -29,5 +30,7 @@ export async function peticionHttp<T>(ruta: string, opciones: RequestInit = {},)
   }
 
   if (respuesta.status === 204) return undefined as T;
-  return respuesta.json() as Promise<T>;
+  const cuerpo = await respuesta.text();
+  if (!cuerpo.trim()) return undefined as T;
+  return JSON.parse(cuerpo) as T;
 }

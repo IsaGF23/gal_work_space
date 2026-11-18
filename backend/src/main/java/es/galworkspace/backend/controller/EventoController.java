@@ -6,6 +6,7 @@ import es.galworkspace.backend.dto.contenidos.EventoResponseDTO;
 import es.galworkspace.backend.service.EventoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -32,6 +33,7 @@ class EventoController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void edeleteEvento(@PathVariable Integer id) {
         eventoService.eliminarEvento(id);
     }

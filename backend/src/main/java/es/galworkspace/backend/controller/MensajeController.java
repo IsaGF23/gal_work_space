@@ -6,6 +6,7 @@ import es.galworkspace.backend.dto.contenidos.MensajeResponseDTO;
 import es.galworkspace.backend.service.MensajeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -32,6 +33,7 @@ class MensajeController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMensaje(@PathVariable Integer id) {
         mensajeService.eliminarMensaje(id);
     }

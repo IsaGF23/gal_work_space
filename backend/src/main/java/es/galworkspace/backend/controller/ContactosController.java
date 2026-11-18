@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -61,6 +62,7 @@ class ContactosController {
     }
 
     @DeleteMapping("/telefonos/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTelefono(@PathVariable Integer id) {
         Telefono telefono = telefonoRepo.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Teléfono no encontrado."));
@@ -105,6 +107,7 @@ class ContactosController {
     }
 
     @DeleteMapping("/emails/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEmail(@PathVariable Integer id) {
         Email email = emailRepo.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Email no encontrado."));

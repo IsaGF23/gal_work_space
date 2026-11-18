@@ -6,6 +6,7 @@ import es.galworkspace.backend.dto.contenidos.TareaResponseDTO;
 import es.galworkspace.backend.service.TareaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -32,6 +33,7 @@ class TareaController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTarea(@PathVariable Integer id) {
         tareaService.eliminarTarea(id);
     }
