@@ -1,0 +1,33 @@
+import { API_BASE_URL } from "./config";
+
+const obtenerToken = () => localStorage.getItem("gws_token");
+
+export async function peticionHttp<T>(ruta: string, opciones: RequestInit = {},): Promise<T> {
+  const respuesta = await fetch(`${API_BASE_URL}${ruta}`, {
+    ...opciones,
+    headers: {
+      "Content-Type": "application/json",
+      ...(obtenerToken() ? { Authorization: `Bearer ${obtenerToken()}` } : {}),
+      ...(opciones.headers ?? {}),
+    },
+  });
+
+  if (respuesta.status === 401) {
+    localStorage.removeItem("gws_token");
+    localStorage.removeItem("gws_usuario");
+    window.dispatchEvent(new Event("gws:sesion-expirada"));
+  }
+
+  if (!respuesta.ok) {
+    let error: { message?: string } = {};
+    try {
+      error = await respuesta.json();
+    } catch {
+      /* respuesta sin JSON */
+    }
+    throw new Error(error.message ?? `Error ${respuesta.status}`);
+  }
+
+  if (respuesta.status === 204) return undefined as T;
+  return respuesta.json() as Promise<T>;
+}
