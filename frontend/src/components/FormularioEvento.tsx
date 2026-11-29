@@ -4,7 +4,7 @@ import { crearEvento, editarEvento } from "../api/eventos.api";
 import { DestinatariosForm, type DestinatariosFormData } from "./DestinatariosForm";
 import { FormularioContenido } from "./FormularioContenido";
 
-interface Props { grupos: Grupo[]; empleados: Empleado[]; cerrar: () => void; onGuardado: () => Promise<void>; editando?: Evento }
+interface Props { grupos: Grupo[]; empleados: Empleado[]; cerrar: () => void; onGuardado: (mensaje: string) => Promise<void>; editando?: Evento }
 const fechaParaInput = (fecha?: string) => fecha ? new Date(fecha).toISOString().slice(0, 16) : "";
 
 export function FormularioEvento({ grupos, empleados, cerrar, onGuardado, editando }: Props) {
@@ -17,7 +17,7 @@ export function FormularioEvento({ grupos, empleados, cerrar, onGuardado, editan
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!destinatarios.paraGeneral && !destinatarios.gruposDepartamento.length) { setError("Selecciona al menos un destinatario."); return; }
-    try { const datos: EventoDatos = { titulo, descripcion, descripcion_fecha_evento: descripcionFecha, fecha_limite: new Date(fechaLimite).toISOString(), destinatarios: { ...destinatarios, empleados: [] } }; if (editando) await editarEvento(editando.id, datos); else await crearEvento(datos); await onGuardado(); }
+    try { const datos: EventoDatos = { titulo, descripcion, descripcion_fecha_evento: descripcionFecha, fecha_limite: new Date(fechaLimite).toISOString(), destinatarios: { ...destinatarios, empleados: [] } }; if (editando) await editarEvento(editando.id, datos); else await crearEvento(datos); await onGuardado(editando ? "Evento actualizado correctamente" : "Evento creado correctamente"); }
     catch (err) { setError(err instanceof Error ? err.message : "No se ha podido guardar."); }
   };
   return <FormularioContenido titulo={editando ? "Editar evento" : "Nuevo evento"} onSubmit={enviar} cerrar={cerrar} error={error}>

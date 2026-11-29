@@ -4,7 +4,7 @@ import { crearTarea, editarTarea } from "../api/tareas.api";
 import { DestinatariosForm, type DestinatariosFormData } from "./DestinatariosForm";
 import { FormularioContenido } from "./FormularioContenido";
 
-interface Props { grupos: Grupo[]; empleados: Empleado[]; cerrar: () => void; onGuardado: () => Promise<void>; editando?: Tarea }
+interface Props { grupos: Grupo[]; empleados: Empleado[]; cerrar: () => void; onGuardado: (mensaje: string) => Promise<void>; editando?: Tarea }
 
 export function FormularioTarea({ grupos, empleados, cerrar, onGuardado, editando }: Props) {
   const [titulo, setTitulo] = useState(editando?.titulo ?? "");
@@ -15,7 +15,7 @@ export function FormularioTarea({ grupos, empleados, cerrar, onGuardado, editand
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!destinatarios.paraGeneral && !destinatarios.gruposDepartamento.length && !destinatarios.empleados.length) { setError("Selecciona al menos un destinatario."); return; }
-    try { const datos: TareaDatos = { titulo, descripcion, importancia, destinatarios }; if (editando) await editarTarea(editando.id, datos); else await crearTarea(datos); await onGuardado(); }
+    try { const datos: TareaDatos = { titulo, descripcion, importancia, destinatarios }; if (editando) await editarTarea(editando.id, datos); else await crearTarea(datos); await onGuardado(editando ? "Tarea actualizada correctamente" : "Tarea creada correctamente"); }
     catch (err) { setError(err instanceof Error ? err.message : "No se ha podido guardar."); }
   };
   return <FormularioContenido titulo={editando ? "Editar tarea" : "Nueva tarea"} onSubmit={enviar} cerrar={cerrar} error={error}>

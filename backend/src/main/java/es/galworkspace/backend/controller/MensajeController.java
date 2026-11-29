@@ -44,7 +44,7 @@ class MensajeController {
     }
 
     @PatchMapping("/{id}/leido")
-    public void marcarComoLeido(@PathVariable Integer id) {
-        mensajeService.marcarComoLeido(id);
+    public boolean marcarComoLeido(@PathVariable Integer id) {
+        return mensajeService.marcarComoLeido(id);
     }
 }

@@ -129,6 +129,17 @@ function App() {
   const [eventoEdicion, setEventoEdicion] = useState<Evento | null>(null);
   const [detalle, setDetalle] = useState<Detalle | null>(null);
   const [error, setError] = useState("");
+  const [exito, setExito] = useState("");
+  useEffect(() => {
+    if (!error) return;
+    const id = window.setTimeout(() => setError(""), 5000);
+    return () => window.clearTimeout(id);
+  }, [error]);
+  useEffect(() => {
+    if (!exito) return;
+    const id = window.setTimeout(() => setExito(""), 5000);
+    return () => window.clearTimeout(id);
+  }, [exito]);
   useEffect(() => {
     const token = localStorage.getItem("gws_token");
     if (!token) return;
@@ -206,6 +217,7 @@ function App() {
     try {
       await borrarMensaje(id);
       setMensajes(actuales => actuales.filter(mensaje => String(mensaje.id) !== String(id)));
+      setExito("Mensaje borrado correctamente");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se ha podido borrar.");
     }
@@ -214,50 +226,61 @@ function App() {
     try {
       await borrarTarea(id);
       setTareas(actuales => actuales.filter(tarea => String(tarea.id) !== String(id)));
+      setExito("Tarea borrada correctamente");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se ha podido borrar.");
     }
   };
   const borrarEventoPropio = async (id: number) => {
-    try { await borrarEvento(id); setEventosLista(actuales => actuales.filter(evento => String(evento.id) !== String(id))); }
+    try { await borrarEvento(id); setEventosLista(actuales => actuales.filter(evento => String(evento.id) !== String(id))); setExito("Evento borrado correctamente"); }
     catch (err) { setError(err instanceof Error ? err.message : "No se ha podido borrar."); }
   };
   const borrarGrupoGestion = async (id: number) => {
     try {
       await borrarGrupo(id);
       setGruposLista(actuales => actuales.filter(grupo => String(grupo.id) !== String(id)));
+      setExito("Grupo borrado correctamente");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se ha podido borrar el grupo.");
     }
   };
   const marcarMensajeLeido = async (id: number) => {
-    try { await leerMensaje(id); await cargar(); }
+    try {
+      const leido = await leerMensaje(id);
+      setMensajes(actuales => actuales.map(mensaje => mensaje.id === id ? { ...mensaje, leido } : mensaje));
+    }
     catch (err) { setError(err instanceof Error ? err.message : "No se ha podido actualizar."); }
   };
   const completarTareaPendiente = async (id: number) => {
-    try { await completarTarea(id); await cargar(); }
+    try {
+      const tareaActualizada = await completarTarea(id);
+      setTareas(actuales => actuales.map(tarea => tarea.id === id ? tareaActualizada : tarea));
+    }
     catch (err) { setError(err instanceof Error ? err.message : "No se ha podido actualizar."); }
   };
   const departamento = gruposLista.find((grupo) =>
     grupo.empleados.includes(usuario.empleadoId),
   )?.nombre;
-  const onGuardado = async () => {
+  const onGuardado = async (mensaje?: string) => {
     setFormulario(null);
     setEmpleadoEdicion(null);
     setGrupoEdicion(null);
     setMensajeEdicion(null);
     setTareaEdicion(null);
     setEventoEdicion(null);
+    if (mensaje) setExito(mensaje);
     await cargar();
   };
   const guardarGestion = async (datosFormulario: object) => {
     if (formulario === "grupo") {
       if (grupoEdicion) await actualizarGrupo(grupoEdicion.id, datosFormulario);
       else await crearGrupo(datosFormulario);
+      setExito(grupoEdicion ? "Grupo actualizado correctamente" : "Grupo creado correctamente");
     }
     if (formulario === "empleado") {
       if (empleadoEdicion) await actualizarEmpleado(empleadoEdicion.id, datosFormulario);
       else await crearEmpleado(datosFormulario);
+      setExito(empleadoEdicion ? "Empleado actualizado correctamente" : "Empleado creado correctamente");
     }
     await onGuardado();
   };
@@ -295,14 +318,6 @@ function App() {
         cerrarSesion={salir}
       />
       <main className="main">
-        <div className="alert-area">
-          {error && (
-            <div className="alert alert-danger d-flex justify-content-between">
-              {error}
-              <button className="btn-close" onClick={() => setError("")} />
-            </div>
-          )}
-        </div>
         {!formulario && vista === "inicio" && (
           <section className="inicio">
             <TarjetaContenido
@@ -328,7 +343,7 @@ function App() {
               icono="bi-clock-fill"
               color="gris"
               onClick={() =>
-                setError("El fichaje está fuera del alcance de la versión v1.")
+                setError("El fichaje se desarrollerá en la futura versión de GWS.")
               }
             />
           </section>
@@ -353,8 +368,8 @@ function App() {
             borrar={borrarGrupoGestion}
           />
         )}
-        {!formulario && vista === "mensajes" && <ListaMensajes mensajes={mensajes} usuarioId={usuario.usuarioId} nuevo={() => { setMensajeEdicion(null); setFormulario("mensajes") }} editar={mensaje => { setMensajeEdicion(mensaje); setFormulario("mensajes") }} verDetalle={dato => setDetalle({ tipo: "mensaje", dato })} leer={marcarMensajeLeido} borrar={borrarMensajePropio} />}
-        {!formulario && vista === "tareas" && <ListaTareas tareas={tareas} usuarioId={usuario.usuarioId} nuevo={() => { setTareaEdicion(null); setFormulario("tareas") }} editar={tarea => { setTareaEdicion(tarea); setFormulario("tareas") }} verDetalle={dato => setDetalle({ tipo: "tarea", dato })} completar={completarTareaPendiente} borrar={borrarTareaPropia} />}
+        {!formulario && vista === "mensajes" && <ListaMensajes mensajes={mensajes} usuarioId={usuario.usuarioId} nuevo={() => { setMensajeEdicion(null); setFormulario("mensajes") }} editar={mensaje => { setMensajeEdicion(mensaje); setFormulario("mensajes") }} avisar={setError} verDetalle={dato => setDetalle({ tipo: "mensaje", dato })} leer={marcarMensajeLeido} borrar={borrarMensajePropio} />}
+        {!formulario && vista === "tareas" && <ListaTareas tareas={tareas} usuarioId={usuario.usuarioId} nuevo={() => { setTareaEdicion(null); setFormulario("tareas") }} editar={tarea => { setTareaEdicion(tarea); setFormulario("tareas") }} avisar={setError} verDetalle={dato => setDetalle({ tipo: "tarea", dato })} completar={completarTareaPendiente} borrar={borrarTareaPropia} />}
         {!formulario && vista === "eventos" && <ListaEventos eventos={eventosLista} usuarioId={usuario.usuarioId} nuevo={() => { setEventoEdicion(null); setFormulario("eventos") }} editar={evento => { setEventoEdicion(evento); setFormulario("eventos") }} verDetalle={dato => setDetalle({ tipo: "evento", dato })} borrar={borrarEventoPropio} />}
         {formulario === "mensajes" && <FormularioMensaje grupos={gruposLista} empleados={empleadosLista} editando={mensajeEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
         {formulario === "tareas" && <FormularioTarea grupos={gruposLista} empleados={empleadosLista} editando={tareaEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
@@ -377,6 +392,8 @@ function App() {
         )}
       </main>
       <footer>Copyright © Gal Work Space</footer>
+      {error && <div className="notificacion-error alert alert-danger" role="alert"><span>{error}</span><button className="btn-close" aria-label="Cerrar" onClick={() => setError("")} /></div>}
+      {exito && <div className="notificacion-exito alert alert-success" role="status"><span>{exito}</span><button className="btn-close" aria-label="Cerrar" onClick={() => setExito("")} /></div>}
       {detalle?.tipo === "empleado" && <DetalleEmpleado dato={detalle.dato} grupos={gruposLista} cerrar={() => setDetalle(null)} />}
       {detalle?.tipo === "grupo" && <DetalleGrupo dato={detalle.dato} empleados={empleadosLista} cerrar={() => setDetalle(null)} />}
       {detalle?.tipo === "mensaje" && <DetalleMensaje dato={detalle.dato} cerrar={() => setDetalle(null)} />}

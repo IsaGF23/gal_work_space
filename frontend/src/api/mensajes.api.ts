@@ -28,7 +28,7 @@ export function borrarMensaje(id: number) {
 
 // PATCH: Modificar leido / no leido
 export function leerMensaje(id: number) {
-  return peticionHttp<void>(`/mensajes/${id}/leido`, { method: "PATCH" });
+  return peticionHttp<boolean>(`/mensajes/${id}/leido`, { method: "PATCH" });
 }
 
 export const destinatariosVacios = (): Destinatarios => ({

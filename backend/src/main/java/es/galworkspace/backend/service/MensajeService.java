@@ -248,7 +248,7 @@ public class MensajeService {
     }
 
     @Transactional
-    public void marcarComoLeido(Integer id) {
+    public boolean marcarComoLeido(Integer id) {
         obtenerMensaje(id);
 
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
@@ -257,8 +257,8 @@ public class MensajeService {
                         .findByMensajeIdAndEmpleadoId(id, usuario.getEmpleado().getId())
                         .orElseThrow(() -> ApiException.notFound("No eres destinatario."));
 
-        if (receptor.getFechaLectura() == null) {
-            receptor.setFechaLectura(OffsetDateTime.now());
-        }
+        boolean leido = receptor.getFechaLectura() != null;
+        receptor.setFechaLectura(leido ? null : OffsetDateTime.now());
+        return !leido;
     }
 }

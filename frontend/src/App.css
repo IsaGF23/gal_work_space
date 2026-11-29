@@ -118,6 +118,44 @@ footer {
   text-align: center;
   font-size: 0.8rem;
 }
+.notificacion-error {
+  position: fixed;
+  right: 1rem;
+  bottom: 3.5rem;
+  z-index: 1100;
+  width: min(360px, calc(100vw - 2rem));
+  margin: 0;
+  padding: .65rem .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  font-size: .9rem;
+  box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .2);
+}
+.notificacion-error .btn-close {
+  flex: 0 0 auto;
+  padding: .5rem;
+}
+.notificacion-exito {
+  position: fixed;
+  right: 1rem;
+  bottom: 3.5rem;
+  z-index: 1100;
+  width: min(360px, calc(100vw - 2rem));
+  margin: 0;
+  padding: .65rem .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  font-size: .9rem;
+  box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .2);
+}
+.notificacion-exito .btn-close {
+  flex: 0 0 auto;
+  padding: .5rem;
+}
 .subbarra {
   background: var(--lila-claro);
   margin: -2rem -2rem 2rem;
@@ -143,17 +181,18 @@ h1 {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1rem 1.25rem;
-  margin-bottom: 0.8rem;
-  border-radius: 1rem;
+  padding: 0.75rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 1.25rem;
   cursor: pointer;
 }
 .fila > div:first-child {
   display: grid;
-  grid-template-columns: 130px minmax(120px, 1.4fr) minmax(100px, 1fr);
+  grid-template-columns: 130px minmax(0, 1fr) 130px;
   align-items: center;
   gap: 1rem;
   flex: 1;
+  min-width: 0;
 }
 .fila strong {
   font-size: 1.1rem;
@@ -162,6 +201,9 @@ h1 {
   display: flex;
   gap: 0.6rem;
   align-items: center;
+  width: 190px;
+  flex: 0 0 190px;
+  justify-content: flex-end;
 }
 .estado-pendiente {
   background: #ffe8b0;
@@ -355,6 +397,16 @@ h1 {
   .main {
     padding: calc(72px + 1rem) 1rem calc(58px + 1rem);
   }
+  .notificacion-error {
+    right: .75rem;
+    bottom: 3.25rem;
+    width: calc(100vw - 1.5rem);
+  }
+  .notificacion-exito {
+    right: .75rem;
+    bottom: 3.25rem;
+    width: calc(100vw - 1.5rem);
+  }
   .inicio {
     grid-template-columns: 1fr;
     gap: .85rem;
@@ -378,6 +430,8 @@ h1 {
   .fila-acciones {
     justify-content: flex-end;
     flex-wrap: wrap;
+    width: auto;
+    flex: 0 0 auto;
   }
   .fila-empleado,
   .fila-grupo {
