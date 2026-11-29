@@ -1,0 +1,16 @@
+@token = {{$dotenv TOKEN}}
+
+PUT http://localhost:8080/api/tareas/25
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "yyeeeeeaaaa",
+  "descripcion": "Comprobar la documentación pendiente del departamento.",
+  "importancia": "medio",
+  "destinatarios": {
+    "paraGeneral": false,
+    "gruposDepartamento": [50],
+    "empleados": [8]
+  }
+}

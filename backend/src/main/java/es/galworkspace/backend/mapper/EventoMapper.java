@@ -46,4 +46,19 @@ public class EventoMapper {
                 .descripcion(dto.descripcion().trim())
                 .build();
     }
+
+    public void actualizarEntidad(Evento evento, EventoCreateDTO dto) {
+
+        if (evento == null || dto == null) {
+            return;
+        }
+
+        evento.setDescripcionFechaEvento(
+                dto.descripcion_fecha_evento() == null
+                        ? null
+                        : dto.descripcion_fecha_evento().trim());
+        evento.setFechaLimite(dto.fecha_limite());
+        evento.setTitulo(dto.titulo().trim());
+        evento.setDescripcion(dto.descripcion().trim());
+    }
 }

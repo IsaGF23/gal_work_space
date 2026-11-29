@@ -6,6 +6,7 @@ interface Props {
   nuevo: () => void;
   verDetalle: (evento: Evento) => void;
   borrar: (id: number) => Promise<void>;
+  editar: (evento: Evento) => void;
 }
 export function ListaEventos({
   eventos,
@@ -13,6 +14,7 @@ export function ListaEventos({
   nuevo,
   verDetalle,
   borrar,
+  editar,
 }: Props) {
   return (
     <ContenidoLista titulo="Eventos" nuevo={nuevo}>
@@ -41,8 +43,8 @@ export function ListaEventos({
             <div className="fila-acciones">
               {propio && (
                 <>
-                  <button className="btn btn-secondary" disabled>
-                    Editar
+                  <button className="btn btn-primary" onClick={(e) => { e.stopPropagation(); editar(evento); }}>
+                    <span className="texto-accion">Editar</span><i className="bi bi-pencil icono-accion" aria-hidden="true" />
                   </button>
                   <button
                     className="btn btn-danger"
@@ -51,7 +53,7 @@ export function ListaEventos({
                       void borrar(evento.id);
                     }}
                   >
-                    Borrar
+                    <span className="texto-accion">Borrar</span><i className="bi bi-trash icono-accion" aria-hidden="true" />
                   </button>
                 </>
               )}

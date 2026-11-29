@@ -32,6 +32,12 @@ class EventoController {
         return eventoService.crearEvento(dto);
     }
 
+    @PutMapping("/{id}")
+    public EventoResponseDTO updateEvento(@PathVariable Integer id,
+                                          @Valid @RequestBody EventoCreateDTO dto) {
+        return eventoService.editarEvento(id, dto);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void edeleteEvento(@PathVariable Integer id) {

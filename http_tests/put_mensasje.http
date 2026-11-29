@@ -1,0 +1,16 @@
+@token = {{$dotenv TOKEN}}
+
+PUT http://localhost:8080/api/mensajes/8
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Documentacion de garantias",
+  "descripcion": "Conservad juntos el justificante de compra, la referencia del producto y la descripcion de la incidencia para agilizar la tramitacion de las garantias.",
+  "importancia": "medio",
+  "destinatarios": {
+    "paraGeneral": false,
+    "gruposDepartamento": [34],
+    "empleados": [2, 3]
+  }
+}

@@ -7,13 +7,8 @@ interface Props {
   verDetalle: (mensaje: Mensaje) => void;
   leer: (id: number) => void;
   borrar: (id: number) => Promise<void>;
+  editar: (mensaje: Mensaje) => void;
 }
-const colores: Record<string, string> = {
-  urgente: "importancia-urgente",
-  importante: "importancia-importante",
-  medio: "importancia-medio",
-  bajo: "importancia-bajo",
-};
 export function ListaMensajes({
   mensajes,
   usuarioId,
@@ -21,6 +16,7 @@ export function ListaMensajes({
   verDetalle,
   leer,
   borrar,
+  editar,
 }: Props) {
   return (
     <ContenidoLista titulo="Mensajes" nuevo={nuevo}>
@@ -33,7 +29,7 @@ export function ListaMensajes({
         const propio = mensaje.creadorId === usuarioId;
         return (
           <article
-            className={`fila ${colores[mensaje.importancia]}`}
+            className={`fila ${(propio ? mensaje.todosLeidos : mensaje.leido === true) ? "estado-completado" : "estado-pendiente"}`}
             key={mensaje.id}
             onClick={() => verDetalle(mensaje)}
           >
@@ -58,8 +54,8 @@ export function ListaMensajes({
               )}
               {propio && (
                 <>
-                  <button className="btn btn-secondary" disabled>
-                    Editar
+                  <button className={`btn ${mensaje.leido === null ? "btn-primary" : "btn-secondary"}`} disabled={mensaje.leido !== null} onClick={(e) => { e.stopPropagation(); editar(mensaje); }}>
+                    <span className="texto-accion">Editar</span><i className="bi bi-pencil icono-accion" aria-hidden="true" />
                   </button>
                   <button
                     className="btn btn-danger"
@@ -68,7 +64,7 @@ export function ListaMensajes({
                       void borrar(mensaje.id);
                     }}
                   >
-                    Borrar
+                    <span className="texto-accion">Borrar</span><i className="bi bi-trash icono-accion" aria-hidden="true" />
                   </button>
                 </>
               )}

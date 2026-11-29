@@ -1,4 +1,4 @@
-import type { Destinatarios, Mensaje } from "../types";
+import type { Destinatarios, Mensaje, MensajeDatos } from "../types";
 import { peticionHttp } from "./http";
 
 // GET: obtener los mensajes
@@ -7,9 +7,16 @@ export function mensajes() {
 }
 
 // POST: crear un mensaje
-export function crearMensaje(datos: object) {
+export function crearMensaje(datos: MensajeDatos) {
   return peticionHttp<Mensaje>("/mensajes", {
     method: "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function editarMensaje(id: number, datos: MensajeDatos) {
+  return peticionHttp<Mensaje>(`/mensajes/${id}`, {
+    method: "PUT",
     body: JSON.stringify(datos),
   });
 }

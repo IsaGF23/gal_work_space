@@ -1,4 +1,4 @@
 @token = {{$dotenv TOKEN}}
 
-PATCH http://localhost:8080/api/mensajes/13/leido
+PATCH http://localhost:8080/api/mensajes/8/leido
 Authorization: Bearer {{token}}

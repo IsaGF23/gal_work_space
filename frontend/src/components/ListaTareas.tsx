@@ -7,13 +7,8 @@ interface Props {
   verDetalle: (tarea: Tarea) => void;
   completar: (id: number) => void;
   borrar: (id: number) => Promise<void>;
+  editar: (tarea: Tarea) => void;
 }
-const colores: Record<string, string> = {
-  urgente: "importancia-urgente",
-  importante: "importancia-importante",
-  medio: "importancia-medio",
-  bajo: "importancia-bajo",
-};
 export function ListaTareas({
   tareas,
   usuarioId,
@@ -21,6 +16,7 @@ export function ListaTareas({
   verDetalle,
   completar,
   borrar,
+  editar,
 }: Props) {
   return (
     <ContenidoLista titulo="Tareas" nuevo={nuevo}>
@@ -33,7 +29,7 @@ export function ListaTareas({
         const propio = tarea.creadorId === usuarioId;
         return (
           <article
-            className={`fila ${colores[tarea.importancia]}`}
+            className={`fila ${tarea.estado ? "estado-completado" : "estado-pendiente"}`}
             key={tarea.id}
             onClick={() => verDetalle(tarea)}
           >
@@ -58,8 +54,8 @@ export function ListaTareas({
               )}
               {propio && (
                 <>
-                  <button className="btn btn-secondary" disabled>
-                    Editar
+                  <button className={`btn ${tarea.estado ? "btn-secondary" : "btn-primary"}`} disabled={tarea.estado} onClick={(e) => { e.stopPropagation(); editar(tarea); }}>
+                    <span className="texto-accion">Editar</span><i className="bi bi-pencil icono-accion" aria-hidden="true" />
                   </button>
                   <button
                     className="btn btn-danger"
@@ -68,7 +64,7 @@ export function ListaTareas({
                       void borrar(tarea.id);
                     }}
                   >
-                    Borrar
+                    <span className="texto-accion">Borrar</span><i className="bi bi-trash icono-accion" aria-hidden="true" />
                   </button>
                 </>
               )}

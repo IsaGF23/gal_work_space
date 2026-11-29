@@ -1,12 +1,18 @@
-import type { Tarea } from "../types";
+import type { Tarea, TareaDatos } from "../types";
 import { peticionHttp } from "./http";
 
 export function tareas() {
   return peticionHttp<Tarea[]>("/tareas");
 }
-export function crearTarea(datos: object) {
+export function crearTarea(datos: TareaDatos) {
   return peticionHttp<Tarea>("/tareas", {
     method: "POST",
+    body: JSON.stringify(datos),
+  });
+}
+export function editarTarea(id: number, datos: TareaDatos) {
+  return peticionHttp<Tarea>(`/tareas/${id}`, {
+    method: "PUT",
     body: JSON.stringify(datos),
   });
 }

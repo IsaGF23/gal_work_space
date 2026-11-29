@@ -10,6 +10,12 @@ export function crearGrupo(datos: object) {
     body: JSON.stringify(datos),
   });
 }
+export function actualizarGrupo(id: number, datos: object) {
+  return peticionHttp<Grupo>(`/grupos/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(datos),
+  });
+}
 export function borrarGrupo(id: number) {
   return peticionHttp<void>(`/grupos/${id}`, { method: "DELETE" });
 }

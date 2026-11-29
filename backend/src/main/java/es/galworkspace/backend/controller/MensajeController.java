@@ -32,6 +32,11 @@ class MensajeController {
         return mensajeService.crearMensaje(dto);
     }
 
+    @PutMapping("/{id}")
+    public MensajeResponseDTO updateMensaje(@PathVariable Integer id, @Valid @RequestBody MensajeCreateDTO dto) {
+        return mensajeService.editarMensaje(id, dto);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMensaje(@PathVariable Integer id) {

@@ -11,5 +11,6 @@ public record MensajeResponseDTO(
     Integer creadorId,
     String creador,
     String fechaCreacion,
-    Boolean leido) {
+    Boolean leido,
+    Boolean todosLeidos) {
 }

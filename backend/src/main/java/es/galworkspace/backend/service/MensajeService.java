@@ -80,12 +80,26 @@ public class MensajeService {
 
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
 
-        Optional<MensajeReceptor> receptor = 
-                mensajeReceptorRepo.findByMensajeIdAndEmpleadoId(mensaje.getId(), usuario.getEmpleado().getId());
+        List<MensajeReceptor> receptores = mensajeReceptorRepo.findByMensajeId(mensaje.getId());
+        boolean algunLeido = receptores.stream()
+                .anyMatch(relacion -> relacion.getFechaLectura() != null);
+        Boolean todosLeidos = !receptores.isEmpty()
+                && receptores.stream().allMatch(relacion -> relacion.getFechaLectura() != null);
 
-        Boolean leido = receptor.map(relacion -> relacion.getFechaLectura() != null).orElse(null);
+        Boolean leido;
 
-        return mensajeMapper.toDTO(mensaje, obtenerNombreCompleto(mensaje.getCreador()), leido);
+        if (mensaje.getCreador().getId().equals(usuario.getId())) {
+            // Para el creador, indica si al menos un destinatario ya lo ha leído.
+            leido = algunLeido
+                    ? Boolean.TRUE
+                    : null;
+        } else {
+            Optional<MensajeReceptor> receptor =
+                    mensajeReceptorRepo.findByMensajeIdAndEmpleadoId(mensaje.getId(), usuario.getEmpleado().getId());
+            leido = receptor.map(relacion -> relacion.getFechaLectura() != null).orElse(null);
+        }
+
+        return mensajeMapper.toDTO(mensaje, obtenerNombreCompleto(mensaje.getCreador()), leido, todosLeidos);
     }
 
     private String obtenerNombreCompleto(Usuario usuario) {
@@ -107,6 +121,32 @@ public class MensajeService {
         mensaje.setCreador(usuarioActivoService.obtenerUsuarioActivo());
 
         mensajeRepo.save(mensaje);
+
+        sincronizarGrupos(mensaje, dto.destinatarios());
+        sincronizarDestinatarios(mensaje, dto.destinatarios());
+
+        return construirRespuestaMensaje(mensaje);
+    }
+
+    @Transactional
+    public MensajeResponseDTO editarMensaje(Integer id, MensajeCreateDTO dto) {
+        Mensaje mensaje = obtenerMensaje(id);
+        Usuario usuarioActivo = usuarioActivoService.obtenerUsuarioActivo();
+
+        if (!mensaje.getCreador().getId().equals(usuarioActivo.getId())) {
+            throw ApiException.forbidden("Solo el creador puede editar el mensaje.");
+        }
+
+        if (mensajeReceptorRepo.existsByMensajeIdAndFechaLecturaIsNotNull(id)) {
+            throw ApiException.conflict("No se puede editar un mensaje que ya ha sido leído.");
+        }
+
+        mensajeMapper.actualizarEntidad(mensaje, dto);
+
+        grupoMensajeRepo.deleteAll(grupoMensajeRepo.findByMensajeId(id));
+        grupoMensajeRepo.flush();
+        mensajeReceptorRepo.deleteAll(mensajeReceptorRepo.findByMensajeId(id));
+        mensajeReceptorRepo.flush();
 
         sincronizarGrupos(mensaje, dto.destinatarios());
         sincronizarDestinatarios(mensaje, dto.destinatarios());

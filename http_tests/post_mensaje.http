@@ -5,12 +5,12 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "titulo": "Aviso de prueba",
+  "titulo": "Aviso de prueba 4",
   "descripcion": "Este mensaje sirve para comprobar el endpoint de creación.",
   "importancia": "medio",
   "destinatarios": {
     "paraGeneral": false,
-    "gruposDepartamento": [32],
-    "empleados": []
+    "gruposDepartamento": [34],
+    "empleados": [5, 8]
   }
 }

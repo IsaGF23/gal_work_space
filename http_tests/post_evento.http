@@ -11,7 +11,7 @@ Content-Type: application/json
   "descripcion": "Revisar los objetivos y las tareas pendientes del departamento.",
   "destinatarios": {
     "paraGeneral": false,
-    "gruposDepartamento": [32],
-    "empleados": []
+    "gruposDepartamento": [34, 61],
+    "empleados": [4, 5]
   }
 }

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import "./App.css";
 import { login, usuarioActivo } from "./api/auth.api";
-import { crearEmpleado, empleados } from "./api/empleados.api";
+import { actualizarEmpleado, crearEmpleado, empleados } from "./api/empleados.api";
 import { borrarEvento, eventos } from "./api/eventos.api";
-import { borrarGrupo, crearGrupo, grupos } from "./api/grupos.api";
+import { actualizarGrupo, borrarGrupo, crearGrupo, grupos } from "./api/grupos.api";
 import {
   borrarMensaje,
   leerMensaje,
@@ -122,6 +122,11 @@ function App() {
   const [empleadosLista, setEmpleadosLista] = useState<Empleado[]>([]);
   const [gruposLista, setGruposLista] = useState<Grupo[]>([]);
   const [formulario, setFormulario] = useState<Formulario | null>(null);
+  const [empleadoEdicion, setEmpleadoEdicion] = useState<Empleado | null>(null);
+  const [grupoEdicion, setGrupoEdicion] = useState<Grupo | null>(null);
+  const [mensajeEdicion, setMensajeEdicion] = useState<Mensaje | null>(null);
+  const [tareaEdicion, setTareaEdicion] = useState<Tarea | null>(null);
+  const [eventoEdicion, setEventoEdicion] = useState<Evento | null>(null);
   const [detalle, setDetalle] = useState<Detalle | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -238,12 +243,39 @@ function App() {
   )?.nombre;
   const onGuardado = async () => {
     setFormulario(null);
+    setEmpleadoEdicion(null);
+    setGrupoEdicion(null);
+    setMensajeEdicion(null);
+    setTareaEdicion(null);
+    setEventoEdicion(null);
     await cargar();
   };
   const guardarGestion = async (datosFormulario: object) => {
-    if (formulario === "grupo") await crearGrupo(datosFormulario);
-    if (formulario === "empleado") await crearEmpleado(datosFormulario);
+    if (formulario === "grupo") {
+      if (grupoEdicion) await actualizarGrupo(grupoEdicion.id, datosFormulario);
+      else await crearGrupo(datosFormulario);
+    }
+    if (formulario === "empleado") {
+      if (empleadoEdicion) await actualizarEmpleado(empleadoEdicion.id, datosFormulario);
+      else await crearEmpleado(datosFormulario);
+    }
     await onGuardado();
+  };
+  const cerrarFormulario = () => {
+    setFormulario(null);
+    setEmpleadoEdicion(null);
+    setGrupoEdicion(null);
+    setMensajeEdicion(null);
+    setTareaEdicion(null);
+    setEventoEdicion(null);
+  };
+  const nuevoEmpleado = () => {
+    setEmpleadoEdicion(null);
+    setFormulario("empleado");
+  };
+  const nuevoGrupo = () => {
+    setGrupoEdicion(null);
+    setFormulario("grupo");
   };
   return (
     <div className="app-shell">
@@ -253,6 +285,11 @@ function App() {
         vista={vista}
         cambiarVista={(v) => {
           setFormulario(null);
+          setEmpleadoEdicion(null);
+          setGrupoEdicion(null);
+          setMensajeEdicion(null);
+          setTareaEdicion(null);
+          setEventoEdicion(null);
           setVista(v as Vista);
         }}
         cerrarSesion={salir}
@@ -302,38 +339,40 @@ function App() {
         {!formulario && vista === "empleados" && usuario.rol === "admin" && (
           <PaginaEmpleados
             empleados={empleadosLista}
-            nuevo={() => setFormulario("empleado")}
+            nuevo={nuevoEmpleado}
+            editar={empleado => { setEmpleadoEdicion(empleado); setFormulario("empleado") }}
             verDetalle={(dato) => setDetalle({ tipo: "empleado", dato })}
-            avisar={setError}
           />
         )}
         {!formulario && vista === "grupos" && usuario.rol === "admin" && (
           <PaginaGrupos
             grupos={gruposLista}
-            nuevo={() => setFormulario("grupo")}
+            nuevo={nuevoGrupo}
+            editar={grupo => { setGrupoEdicion(grupo); setFormulario("grupo") }}
             verDetalle={(dato) => setDetalle({ tipo: "grupo", dato })}
             borrar={borrarGrupoGestion}
-            avisar={setError}
           />
         )}
-        {!formulario && vista === "mensajes" && <ListaMensajes mensajes={mensajes} usuarioId={usuario.usuarioId} nuevo={() => setFormulario("mensajes")} verDetalle={dato => setDetalle({ tipo: "mensaje", dato })} leer={marcarMensajeLeido} borrar={borrarMensajePropio} />}
-        {!formulario && vista === "tareas" && <ListaTareas tareas={tareas} usuarioId={usuario.usuarioId} nuevo={() => setFormulario("tareas")} verDetalle={dato => setDetalle({ tipo: "tarea", dato })} completar={completarTareaPendiente} borrar={borrarTareaPropia} />}
-        {!formulario && vista === "eventos" && <ListaEventos eventos={eventosLista} usuarioId={usuario.usuarioId} nuevo={() => setFormulario("eventos")} verDetalle={dato => setDetalle({ tipo: "evento", dato })} borrar={borrarEventoPropio} />}
-        {formulario === "mensajes" && <FormularioMensaje grupos={gruposLista} empleados={empleadosLista} cerrar={() => setFormulario(null)} onGuardado={onGuardado} />}
-        {formulario === "tareas" && <FormularioTarea grupos={gruposLista} empleados={empleadosLista} cerrar={() => setFormulario(null)} onGuardado={onGuardado} />}
-        {formulario === "eventos" && <FormularioEvento grupos={gruposLista} empleados={empleadosLista} cerrar={() => setFormulario(null)} onGuardado={onGuardado} />}
+        {!formulario && vista === "mensajes" && <ListaMensajes mensajes={mensajes} usuarioId={usuario.usuarioId} nuevo={() => { setMensajeEdicion(null); setFormulario("mensajes") }} editar={mensaje => { setMensajeEdicion(mensaje); setFormulario("mensajes") }} verDetalle={dato => setDetalle({ tipo: "mensaje", dato })} leer={marcarMensajeLeido} borrar={borrarMensajePropio} />}
+        {!formulario && vista === "tareas" && <ListaTareas tareas={tareas} usuarioId={usuario.usuarioId} nuevo={() => { setTareaEdicion(null); setFormulario("tareas") }} editar={tarea => { setTareaEdicion(tarea); setFormulario("tareas") }} verDetalle={dato => setDetalle({ tipo: "tarea", dato })} completar={completarTareaPendiente} borrar={borrarTareaPropia} />}
+        {!formulario && vista === "eventos" && <ListaEventos eventos={eventosLista} usuarioId={usuario.usuarioId} nuevo={() => { setEventoEdicion(null); setFormulario("eventos") }} editar={evento => { setEventoEdicion(evento); setFormulario("eventos") }} verDetalle={dato => setDetalle({ tipo: "evento", dato })} borrar={borrarEventoPropio} />}
+        {formulario === "mensajes" && <FormularioMensaje grupos={gruposLista} empleados={empleadosLista} editando={mensajeEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
+        {formulario === "tareas" && <FormularioTarea grupos={gruposLista} empleados={empleadosLista} editando={tareaEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
+        {formulario === "eventos" && <FormularioEvento grupos={gruposLista} empleados={empleadosLista} editando={eventoEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
         {formulario === "grupo" && (
           <FormularioGrupo
             empleados={empleadosLista}
+            grupo={grupoEdicion ?? undefined}
             guardar={guardarGestion}
-            cerrar={() => setFormulario(null)}
+            cerrar={cerrarFormulario}
           />
         )}
         {formulario === "empleado" && (
           <FormularioEmpleado
             grupos={gruposLista}
+            empleado={empleadoEdicion ?? undefined}
             guardar={guardarGestion}
-            cerrar={() => setFormulario(null)}
+            cerrar={cerrarFormulario}
           />
         )}
       </main>

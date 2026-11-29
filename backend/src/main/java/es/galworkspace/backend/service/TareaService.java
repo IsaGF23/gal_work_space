@@ -109,6 +109,32 @@ public class TareaService {
         return construirRespuestaTarea(tarea);
     }
 
+    @Transactional
+    public TareaResponseDTO editarTarea(Integer id, TareaCreateDTO dto) {
+        Tarea tarea = obtenerTarea(id);
+        Usuario usuarioActivo = usuarioActivoService.obtenerUsuarioActivo();
+
+        if (!tarea.getCreador().getId().equals(usuarioActivo.getId())) {
+            throw ApiException.forbidden("Solo el creador puede editar la tarea.");
+        }
+
+        if (tarea.isEstado()) {
+            throw ApiException.conflict("No se puede editar una tarea ya hecha.");
+        }
+
+        tareaMapper.actualizarEntidad(tarea, dto);
+
+        grupoTareaRepo.deleteAll(grupoTareaRepo.findByTareaId(id));
+        grupoTareaRepo.flush();
+        tareaReceptorRepo.deleteAll(tareaReceptorRepo.findByTareaId(id));
+        tareaReceptorRepo.flush();
+
+        sincronizarGrupos(tarea, dto.destinatarios());
+        sincronizarDestinatarios(tarea, dto.destinatarios());
+
+        return construirRespuestaTarea(tarea);
+    }
+
     private Set<Integer> obtenerGrupos(DestinatariosDTO destinatarios) {
         if (destinatarios == null) {
             throw ApiException.bad("Debe indicar destinatarios.");

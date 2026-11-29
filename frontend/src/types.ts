@@ -23,6 +23,25 @@ export interface Destinatarios {
   gruposDepartamento: number[];
   empleados: number[];
 }
+export interface MensajeDatos {
+  titulo: string;
+  descripcion: string;
+  importancia: Importancia;
+  destinatarios: Destinatarios;
+}
+export interface TareaDatos {
+  titulo: string;
+  descripcion: string;
+  importancia: Importancia;
+  destinatarios: Destinatarios;
+}
+export interface EventoDatos {
+  descripcion_fecha_evento: string;
+  fecha_limite: string;
+  titulo: string;
+  descripcion: string;
+  destinatarios: Destinatarios;
+}
 export interface Mensaje {
   id: number;
   titulo: string;
@@ -32,6 +51,7 @@ export interface Mensaje {
   creador: string;
   fechaCreacion: string;
   leido: boolean | null;
+  todosLeidos: boolean;
 }
 export interface Tarea {
   id: number;

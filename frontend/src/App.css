@@ -163,17 +163,11 @@ h1 {
   gap: 0.6rem;
   align-items: center;
 }
-.importancia-urgente {
-  background: #f8b9bb;
-}
-.importancia-importante {
+.estado-pendiente {
   background: #ffe8b0;
 }
-.importancia-medio {
+.estado-completado {
   background: #cce7c0;
-}
-.importancia-bajo {
-  background: #e9e9e9;
 }
 .evento-fila {
   background: #e6c1ee;
@@ -183,9 +177,12 @@ h1 {
 .formulario-panel h2 { color: var(--tinta); text-transform: uppercase; margin-bottom: 2rem; }
 .formulario-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 3rem; }
 .formulario-campos { display: grid; gap: 1rem; }
+.empleado-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; align-items: start; }
+.empleado-form-grid .form-label { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 0; }
 .formulario-panel .form-control, .formulario-panel .form-select { min-height: 2.35rem; padding-top: .35rem; padding-bottom: .35rem; }
 .formulario-campos textarea { min-height: 95px; }
 .formulario-panel label, .formulario-panel legend { color: var(--tinta); font-weight: 600; }
+.icono-accion { display: none; }
 .formulario-acciones { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
 .destinatarios { padding: .5rem; }
 .destinatarios select[multiple] { min-height: 6rem; }
@@ -224,10 +221,10 @@ h1 {
   gap: 1rem;
 }
 .fila-empleado {
-  grid-template-columns: 1fr 1fr 1fr 40px 130px;
+  grid-template-columns: 1fr 40px 130px;
 }
 .fila-grupo {
-  grid-template-columns: 1.3fr 1fr auto;
+  grid-template-columns: 1fr auto;
 }
 .acciones-grupo {
   display: flex;
@@ -392,11 +389,17 @@ h1 {
   .acciones-grupo {
     justify-content: flex-end;
   }
+  .texto-accion { display: none; }
+  .icono-accion { display: inline-block; font-size: 1rem; }
+  .fila-acciones .btn,
+  .acciones-grupo .btn,
+  .fila-empleado .btn { width: 2.35rem; height: 2.35rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
   .login-card {
     min-height: 500px;
     padding: 2rem 1rem;
   }
   .formulario-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .empleado-form-grid { grid-template-columns: 1fr; gap: 1rem; }
   .formulario-panel { padding: 1.25rem; min-height: auto; }
   .modal-fondo { padding: 4.5rem .75rem 3.5rem; }
   .detalle-modal { width: 94vw; max-height: calc(100svh - 8rem); padding: 2rem 1.25rem; }

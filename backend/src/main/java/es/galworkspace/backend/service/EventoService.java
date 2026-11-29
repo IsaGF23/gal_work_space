@@ -130,6 +130,31 @@ public class EventoService {
         return construirRespuestaEvento(evento);
     }
 
+    @Transactional
+    public EventoResponseDTO editarEvento(Integer id, EventoCreateDTO dto) {
+        Evento evento = obtenerEvento(id);
+        Usuario usuarioActivo = usuarioActivoService.obtenerUsuarioActivo();
+
+        if (!evento.getCreador().getId().equals(usuarioActivo.getId())) {
+            throw ApiException.forbidden("Solo el creador puede editar el evento.");
+        }
+
+        Set<Integer> idsGrupos = obtenerGrupos(dto.destinatarios());
+
+        if (idsGrupos.isEmpty()) {
+            throw ApiException.bad("Debe indicar al menos un grupo.");
+        }
+
+        eventoMapper.actualizarEntidad(evento, dto);
+
+        grupoEventoRepo.deleteAll(grupoEventoRepo.findByEventoId(id));
+        grupoEventoRepo.flush();
+
+        sincronizarGrupos(evento, idsGrupos);
+
+        return construirRespuestaEvento(evento);
+    }
+
     private Set<Integer> obtenerGrupos(DestinatariosDTO destinatarios) {
 
         if (destinatarios == null) {

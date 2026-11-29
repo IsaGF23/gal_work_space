@@ -1,7 +1,21 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from "react";
 
-interface Props { titulo: string; cerrar: () => void; children: ReactNode }
+interface Props {
+  titulo: string;
+  cerrar: () => void;
+  children: ReactNode;
+}
 
 export function DetalleModal({ titulo, cerrar, children }: Props) {
-  return <div className="modal-fondo" onClick={cerrar}><div className="detalle-modal" onClick={e => e.stopPropagation()}><button className="detalle-cerrar" onClick={cerrar}>×</button><h2>{titulo}</h2><div className="detalle-datos">{children}</div></div></div>
+  return (
+    <div className="modal-fondo" onClick={cerrar}>
+      <div className="detalle-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="detalle-cerrar" onClick={cerrar}>
+          ×
+        </button>
+        <h2>{titulo}</h2>
+        <div className="detalle-datos">{children}</div>
+      </div>
+    </div>
+  );
 }

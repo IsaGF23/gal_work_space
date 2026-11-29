@@ -1,10 +1,10 @@
 @token = {{$dotenv TOKEN}}
 
-PUT http://localhost:8080/api/grupos/46
+PUT http://localhost:8080/api/grupos/61
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "nombre": "Atención eeee",
-  "empleados": [3, 4, 5]
+  "nombre": "Atención a las stres",
+  "empleados": [3, 10, 35, 34]
 }

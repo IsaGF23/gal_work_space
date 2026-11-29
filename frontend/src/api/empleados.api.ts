@@ -10,6 +10,12 @@ export function crearEmpleado(datos: object) {
     body: JSON.stringify(datos),
   });
 }
+export function actualizarEmpleado(id: number, datos: object) {
+  return peticionHttp<Empleado>(`/empleados/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(datos),
+  });
+}
 export function cambiarEstadoEmpleado(id: number, estado: string) {
   return peticionHttp<void>(`/empleados/${id}/estado`, {
     method: "PATCH",

@@ -32,6 +32,11 @@ class TareaController {
         return tareaService.crearTarea(dto);
     }
 
+    @PutMapping("/{id}")
+    public TareaResponseDTO updateTarea(@PathVariable Integer id, @Valid @RequestBody TareaCreateDTO dto) {
+        return tareaService.editarTarea(id, dto);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTarea(@PathVariable Integer id) {

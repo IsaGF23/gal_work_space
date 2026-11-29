@@ -11,7 +11,7 @@ import es.galworkspace.backend.model.Mensaje;
 @Component
 public class MensajeMapper {
 
-    public MensajeResponseDTO toDTO(Mensaje mensaje, String nombreCreador, Boolean leido) {
+    public MensajeResponseDTO toDTO(Mensaje mensaje, String nombreCreador, Boolean leido, Boolean todosLeidos) {
 
         if (mensaje == null) {
             return null;
@@ -28,6 +28,7 @@ public class MensajeMapper {
                         ? null
                         : mensaje.getCreationDate().toString())
                 .leido(leido)
+                .todosLeidos(todosLeidos)
                 .build();
     }
 
@@ -42,5 +43,15 @@ public class MensajeMapper {
                 .descripcion(dto.descripcion().trim())
                 .importancia(Importancia.valueOf(dto.importancia()))
                 .build();
+    }
+
+    public void actualizarEntidad(Mensaje mensaje, MensajeCreateDTO dto) {
+        if (mensaje == null || dto == null) {
+            return;
+        }
+
+        mensaje.setTitulo(dto.titulo().trim());
+        mensaje.setDescripcion(dto.descripcion().trim());
+        mensaje.setImportancia(Importancia.valueOf(dto.importancia()));
     }
 }
