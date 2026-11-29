@@ -425,7 +425,7 @@ h1 {
     flex-direction: column;
   }
   .fila > div:first-child {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
   .fila-acciones {
     justify-content: flex-end;
@@ -435,7 +435,7 @@ h1 {
   }
   .fila-empleado,
   .fila-grupo {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
   .fila-empleado .estado-punto {
     justify-self: start;
