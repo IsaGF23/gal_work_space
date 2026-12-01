@@ -11,7 +11,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -74,7 +73,7 @@ public class AlmacenamientoImagenService {
             Set<Integer> usados = archivos
                     .map(path -> path.getFileName().toString())
                     .map(NOMBRE_EMPLEADO::matcher)
-                    .filter(Matcher::matches)
+                    .filter(matcher -> matcher.matches())
                     .mapToInt(matcher -> Integer.parseInt(matcher.group(1)))
                     .boxed()
                     .collect(Collectors.toSet());
