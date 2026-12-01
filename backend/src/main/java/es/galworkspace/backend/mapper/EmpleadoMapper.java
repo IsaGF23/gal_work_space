@@ -79,6 +79,8 @@ public class EmpleadoMapper {
         );
 
         empleado.setSueldo(dto.sueldo());
-        empleado.setFoto(dto.foto());
+        if (dto.foto() != null) {
+            empleado.setFoto(dto.foto());
+        }
     }
 }

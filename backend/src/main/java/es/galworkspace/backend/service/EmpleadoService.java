@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -27,6 +28,7 @@ public class EmpleadoService {
     private final EmpleadoGrupoRepository empleadoGrupoRepo;
     private final PasswordEncoder passwordEncoder;
     private final EmpleadoMapper empleadoMapper;
+    private final AlmacenamientoImagenService almacenamientoImagenService;
 
     @Transactional(readOnly = true)
     public List<EmpleadoResponseDTO> obtenerEmpleados() {
@@ -47,6 +49,11 @@ public class EmpleadoService {
 
     @Transactional
     public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO dto) {
+        return crearEmpleado(dto, null);
+    }
+
+    @Transactional
+    public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO dto, MultipartFile foto) {
         
         Persona persona = new Persona();
         persona.setNombre(dto.nombre());
@@ -57,6 +64,9 @@ public class EmpleadoService {
         personaRepo.save(persona);
 
         Empleado empleado = empleadoMapper.toEntity(persona, dto);
+        if (foto != null && !foto.isEmpty()) {
+            empleado.setFoto(almacenamientoImagenService.guardarFotografia(foto));
+        }
         empleadoRepo.save(empleado);
 
         String base = (dto.nombre() + "_" + dto.apellido1()).toLowerCase().replaceAll("[^a-z0-9_]", "");
@@ -128,14 +138,25 @@ public class EmpleadoService {
 
     @Transactional
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO dto) {
+        return actualizarEmpleado(id, dto, null);
+    }
+
+    @Transactional
+    public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO dto, MultipartFile foto) {
 
         Empleado empleado = obtenerEmpleado(id);
+        String fotografiaAnterior = empleado.getFoto();
 
         Persona persona = empleado.getPersona();
 
         persona.setDireccion(dto.direccion());
 
         empleadoMapper.actualizarEntidad(empleado, dto);
+
+        if (foto != null && !foto.isEmpty()) {
+            empleado.setFoto(almacenamientoImagenService.guardarFotografia(foto));
+            borrarFotografiaAnteriorSiNoSeUsa(fotografiaAnterior, id);
+        }
 
         Usuario usuario = usuarioRepo.findByEmpleadoId(id)
             .orElseThrow(() -> ApiException.notFound("Usuario del empleado no encontrado."));
@@ -169,6 +190,13 @@ public class EmpleadoService {
         }
 
         return construirRespuestaEmpleado(empleado);
+    }
+
+    private void borrarFotografiaAnteriorSiNoSeUsa(String ruta, Integer empleadoId) {
+        if (ruta == null) return;
+        boolean usadaPorOtro = empleadoRepo.findAll().stream()
+                .anyMatch(otro -> !otro.getId().equals(empleadoId) && ruta.equals(otro.getFoto()));
+        if (!usadaPorOtro) almacenamientoImagenService.borrarFotografia(ruta);
     }
 
     @Transactional

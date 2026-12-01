@@ -3,10 +3,11 @@ import { API_BASE_URL } from "./config";
 const obtenerToken = () => localStorage.getItem("gws_token");
 
 export async function peticionHttp<T>(ruta: string, opciones: RequestInit = {},): Promise<T> {
+  const esFormulario = opciones.body instanceof FormData;
   const respuesta = await fetch(`${API_BASE_URL}${ruta}`, {
     ...opciones,
     headers: {
-      "Content-Type": "application/json",
+      ...(esFormulario ? {} : { "Content-Type": "application/json" }),
       ...(obtenerToken() ? { Authorization: `Bearer ${obtenerToken()}` } : {}),
       ...(opciones.headers ?? {}),
     },

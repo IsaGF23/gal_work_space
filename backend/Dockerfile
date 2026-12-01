@@ -14,7 +14,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 RUN useradd --system --uid 10001 spring \
-    && mkdir -p /app/uploads/empleados \
+    && mkdir -p /app/uploads/images/empleados \
     && chown -R spring:spring /app/uploads
 
 COPY --from=build /app/target/*.jar app.jar

@@ -1,4 +1,5 @@
 import type { Empleado } from "../types";
+import { AvatarEmpleado } from "./AvatarEmpleado";
 
 interface Props {
   empleados: Empleado[];
@@ -39,6 +40,7 @@ export function PaginaEmpleados({
             key={empleado.id}
             onClick={() => verDetalle(empleado)}
           >
+            <AvatarEmpleado foto={empleado.foto} nombre={`${empleado.nombre} ${empleado.apellido1}`} />
             <div className="empleado-nombre">
               <span>{empleado.nombre} </span>
               <span>{empleado.apellido1} </span>
