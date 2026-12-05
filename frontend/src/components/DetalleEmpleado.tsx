@@ -13,7 +13,11 @@ export function DetalleEmpleado({
   const nombre = `${dato.nombre} ${dato.apellido1} ${dato.apellido2 ?? ""}`;
   return (
     <DetalleModal titulo={nombre} cerrar={cerrar}>
-      <AvatarEmpleado foto={dato.foto} nombre={nombre} className="avatar-empleado-detalle" />
+      <AvatarEmpleado
+        foto={dato.foto}
+        nombre={nombre}
+        className="avatar-empleado-detalle"
+      />
       <p>
         Grupos:{" "}
         {dato.grupos

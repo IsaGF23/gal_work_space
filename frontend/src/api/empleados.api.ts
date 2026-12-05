@@ -9,12 +9,19 @@ function prepararFormulario(datos: object): FormData {
   Object.entries(valores).forEach(([clave, valor]) => {
     if (valor instanceof File) {
       formulario.append("foto", valor);
-    } else if (typeof valor === "string" || typeof valor === "number" || typeof valor === "boolean") {
+    } else if (
+      typeof valor === "string" ||
+      typeof valor === "number" ||
+      typeof valor === "boolean"
+    ) {
       datosJson[clave] = valor;
     }
   });
 
-  formulario.append("datos", new Blob([JSON.stringify(datosJson)], { type: "application/json" }));
+  formulario.append(
+    "datos",
+    new Blob([JSON.stringify(datosJson)], { type: "application/json" }),
+  );
   return formulario;
 }
 

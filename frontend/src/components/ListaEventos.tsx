@@ -43,8 +43,18 @@ export function ListaEventos({
             <div className="fila-acciones">
               {propio && (
                 <>
-                  <button className="btn btn-primary" onClick={(e) => { e.stopPropagation(); editar(evento); }}>
-                    <span className="texto-accion">Editar</span><i className="bi bi-pencil icono-accion" aria-hidden="true" />
+                  <button
+                    className="btn btn-primary"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      editar(evento);
+                    }}
+                  >
+                    <span className="texto-accion">Editar</span>
+                    <i
+                      className="bi bi-pencil icono-accion"
+                      aria-hidden="true"
+                    />
                   </button>
                   <button
                     className="btn btn-danger"
@@ -53,7 +63,11 @@ export function ListaEventos({
                       void borrar(evento.id);
                     }}
                   >
-                    <span className="texto-accion">Borrar</span><i className="bi bi-trash icono-accion" aria-hidden="true" />
+                    <span className="texto-accion">Borrar</span>
+                    <i
+                      className="bi bi-trash icono-accion"
+                      aria-hidden="true"
+                    />
                   </button>
                 </>
               )}

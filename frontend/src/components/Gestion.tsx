@@ -13,7 +13,6 @@ export function Gestion({
   borrarGrupo,
   cambiarEstado,
 }: Props) {
-    
   return (
     <section className="contenido">
       <div className="subbarra">

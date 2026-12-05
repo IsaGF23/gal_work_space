@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import "./App.css";
 import { login, usuarioActivo } from "./api/auth.api";
-import { actualizarEmpleado, crearEmpleado, empleados } from "./api/empleados.api";
+import {
+  actualizarEmpleado,
+  crearEmpleado,
+  empleados,
+} from "./api/empleados.api";
 import { borrarEvento, eventos } from "./api/eventos.api";
-import { actualizarGrupo, borrarGrupo, crearGrupo, grupos } from "./api/grupos.api";
+import {
+  actualizarGrupo,
+  borrarGrupo,
+  crearGrupo,
+  grupos,
+} from "./api/grupos.api";
 import {
   borrarMensaje,
   leerMensaje,
@@ -57,6 +66,8 @@ type Detalle =
   | { tipo: "tarea"; dato: Tarea }
   | { tipo: "evento"; dato: Evento };
 
+
+// Función para crear el formulario de login y hacer el acceso.
 function Login({
   entrar,
 }: {
@@ -105,6 +116,40 @@ function Login({
   );
 }
 
+
+// Función que formatea la fecha para la cookie.
+function formatearFechaVisita(fecha: Date): string {
+  const dosDigitos = (valor: number) => String(valor).padStart(2, "0");
+  return `${dosDigitos(fecha.getDate())}/${dosDigitos(fecha.getMonth() + 1)}/${fecha.getFullYear()} a las ${dosDigitos(fecha.getHours())}:${dosDigitos(fecha.getMinutes())}`;
+}
+
+
+// Función que gestiona la cookie de bienvenida y última visita.
+function registrarVisita(usuarioId: number): string {
+  const nombreCookie = `gws_ultima_visita_${usuarioId}`;
+  const cookie = document.cookie
+    .split("; ")
+    .find((parte) => parte.startsWith(`${nombreCookie}=`));
+  const valor = cookie?.substring(`${nombreCookie}=`.length);
+  let fechaAnterior: Date | null = null;
+  if (valor) {
+    try {
+      fechaAnterior = new Date(decodeURIComponent(valor));
+    } catch {
+      fechaAnterior = null;
+    }
+  }
+  const aviso =
+    fechaAnterior && !Number.isNaN(fechaAnterior.getTime())
+      ? `Tu última visita fue el ${formatearFechaVisita(fechaAnterior)}`
+      : "¡Bienvenido a Gal Work Space!";
+
+  document.cookie = `${nombreCookie}=${encodeURIComponent(new Date().toISOString())}; max-age=${30 * 24 * 60 * 60}; path=/; SameSite=Lax`;
+  return aviso;
+}
+
+
+// Componente principal de la App.
 function App() {
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(() => {
     const raw = localStorage.getItem("gws_usuario");
@@ -130,6 +175,7 @@ function App() {
   const [detalle, setDetalle] = useState<Detalle | null>(null);
   const [error, setError] = useState("");
   const [exito, setExito] = useState("");
+  const [esAvisoVisita, setEsAvisoVisita] = useState(false);
   useEffect(() => {
     if (!error) return;
     const id = window.setTimeout(() => setError(""), 5000);
@@ -197,6 +243,8 @@ function App() {
     const sesion = await login(email, password);
     localStorage.setItem("gws_token", sesion.token);
     localStorage.setItem("gws_usuario", JSON.stringify(sesion));
+    setExito(registrarVisita(sesion.usuarioId));
+    setEsAvisoVisita(true);
     setUsuario(sesion);
     setComprobandoSesion(false);
   };
@@ -216,7 +264,10 @@ function App() {
   const borrarMensajePropio = async (id: number) => {
     try {
       await borrarMensaje(id);
-      setMensajes(actuales => actuales.filter(mensaje => String(mensaje.id) !== String(id)));
+      setMensajes((actuales) =>
+        actuales.filter((mensaje) => String(mensaje.id) !== String(id)),
+      );
+      setEsAvisoVisita(false);
       setExito("Mensaje borrado correctamente");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se ha podido borrar.");
@@ -225,38 +276,66 @@ function App() {
   const borrarTareaPropia = async (id: number) => {
     try {
       await borrarTarea(id);
-      setTareas(actuales => actuales.filter(tarea => String(tarea.id) !== String(id)));
+      setTareas((actuales) =>
+        actuales.filter((tarea) => String(tarea.id) !== String(id)),
+      );
+      setEsAvisoVisita(false);
       setExito("Tarea borrada correctamente");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se ha podido borrar.");
     }
   };
   const borrarEventoPropio = async (id: number) => {
-    try { await borrarEvento(id); setEventosLista(actuales => actuales.filter(evento => String(evento.id) !== String(id))); setExito("Evento borrado correctamente"); }
-    catch (err) { setError(err instanceof Error ? err.message : "No se ha podido borrar."); }
+    try {
+      await borrarEvento(id);
+      setEventosLista((actuales) =>
+        actuales.filter((evento) => String(evento.id) !== String(id)),
+      );
+      setEsAvisoVisita(false);
+      setExito("Evento borrado correctamente");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se ha podido borrar.");
+    }
   };
   const borrarGrupoGestion = async (id: number) => {
     try {
       await borrarGrupo(id);
-      setGruposLista(actuales => actuales.filter(grupo => String(grupo.id) !== String(id)));
+      setGruposLista((actuales) =>
+        actuales.filter((grupo) => String(grupo.id) !== String(id)),
+      );
+      setEsAvisoVisita(false);
       setExito("Grupo borrado correctamente");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se ha podido borrar el grupo.");
+      setError(
+        err instanceof Error ? err.message : "No se ha podido borrar el grupo.",
+      );
     }
   };
   const marcarMensajeLeido = async (id: number) => {
     try {
       const leido = await leerMensaje(id);
-      setMensajes(actuales => actuales.map(mensaje => mensaje.id === id ? { ...mensaje, leido } : mensaje));
+      setMensajes((actuales) =>
+        actuales.map((mensaje) =>
+          mensaje.id === id ? { ...mensaje, leido } : mensaje,
+        ),
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se ha podido actualizar.",
+      );
     }
-    catch (err) { setError(err instanceof Error ? err.message : "No se ha podido actualizar."); }
   };
   const completarTareaPendiente = async (id: number) => {
     try {
       const tareaActualizada = await completarTarea(id);
-      setTareas(actuales => actuales.map(tarea => tarea.id === id ? tareaActualizada : tarea));
+      setTareas((actuales) =>
+        actuales.map((tarea) => (tarea.id === id ? tareaActualizada : tarea)),
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se ha podido actualizar.",
+      );
     }
-    catch (err) { setError(err instanceof Error ? err.message : "No se ha podido actualizar."); }
   };
   const departamento = gruposLista.find((grupo) =>
     grupo.empleados.includes(usuario.empleadoId),
@@ -268,19 +347,33 @@ function App() {
     setMensajeEdicion(null);
     setTareaEdicion(null);
     setEventoEdicion(null);
-    if (mensaje) setExito(mensaje);
+    if (mensaje) {
+      setEsAvisoVisita(false);
+      setExito(mensaje);
+    }
     await cargar();
   };
   const guardarGestion = async (datosFormulario: object) => {
     if (formulario === "grupo") {
       if (grupoEdicion) await actualizarGrupo(grupoEdicion.id, datosFormulario);
       else await crearGrupo(datosFormulario);
-      setExito(grupoEdicion ? "Grupo actualizado correctamente" : "Grupo creado correctamente");
+      setEsAvisoVisita(false);
+      setExito(
+        grupoEdicion
+          ? "Grupo actualizado correctamente"
+          : "Grupo creado correctamente",
+      );
     }
     if (formulario === "empleado") {
-      if (empleadoEdicion) await actualizarEmpleado(empleadoEdicion.id, datosFormulario);
+      if (empleadoEdicion)
+        await actualizarEmpleado(empleadoEdicion.id, datosFormulario);
       else await crearEmpleado(datosFormulario);
-      setExito(empleadoEdicion ? "Empleado actualizado correctamente" : "Empleado creado correctamente");
+      setEsAvisoVisita(false);
+      setExito(
+        empleadoEdicion
+          ? "Empleado actualizado correctamente"
+          : "Empleado creado correctamente",
+      );
     }
     await onGuardado();
   };
@@ -343,7 +436,9 @@ function App() {
               icono="bi-clock-fill"
               color="gris"
               onClick={() =>
-                setError("El fichaje se desarrollerá en la futura versión de GWS.")
+                setError(
+                  "El fichaje se desarrollerá en la futura versión de GWS.",
+                )
               }
             />
           </section>
@@ -355,7 +450,10 @@ function App() {
           <PaginaEmpleados
             empleados={empleadosLista}
             nuevo={nuevoEmpleado}
-            editar={empleado => { setEmpleadoEdicion(empleado); setFormulario("empleado") }}
+            editar={(empleado) => {
+              setEmpleadoEdicion(empleado);
+              setFormulario("empleado");
+            }}
             verDetalle={(dato) => setDetalle({ tipo: "empleado", dato })}
           />
         )}
@@ -363,17 +461,93 @@ function App() {
           <PaginaGrupos
             grupos={gruposLista}
             nuevo={nuevoGrupo}
-            editar={grupo => { setGrupoEdicion(grupo); setFormulario("grupo") }}
+            editar={(grupo) => {
+              setGrupoEdicion(grupo);
+              setFormulario("grupo");
+            }}
             verDetalle={(dato) => setDetalle({ tipo: "grupo", dato })}
             borrar={borrarGrupoGestion}
           />
         )}
-        {!formulario && vista === "mensajes" && <ListaMensajes mensajes={mensajes} usuarioId={usuario.usuarioId} nuevo={() => { setMensajeEdicion(null); setFormulario("mensajes") }} editar={mensaje => { setMensajeEdicion(mensaje); setFormulario("mensajes") }} avisar={setError} verDetalle={dato => setDetalle({ tipo: "mensaje", dato })} leer={marcarMensajeLeido} borrar={borrarMensajePropio} />}
-        {!formulario && vista === "tareas" && <ListaTareas tareas={tareas} usuarioId={usuario.usuarioId} nuevo={() => { setTareaEdicion(null); setFormulario("tareas") }} editar={tarea => { setTareaEdicion(tarea); setFormulario("tareas") }} avisar={setError} verDetalle={dato => setDetalle({ tipo: "tarea", dato })} completar={completarTareaPendiente} borrar={borrarTareaPropia} />}
-        {!formulario && vista === "eventos" && <ListaEventos eventos={eventosLista} usuarioId={usuario.usuarioId} nuevo={() => { setEventoEdicion(null); setFormulario("eventos") }} editar={evento => { setEventoEdicion(evento); setFormulario("eventos") }} verDetalle={dato => setDetalle({ tipo: "evento", dato })} borrar={borrarEventoPropio} />}
-        {formulario === "mensajes" && <FormularioMensaje grupos={gruposLista} empleados={empleadosLista} editando={mensajeEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
-        {formulario === "tareas" && <FormularioTarea grupos={gruposLista} empleados={empleadosLista} editando={tareaEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
-        {formulario === "eventos" && <FormularioEvento grupos={gruposLista} empleados={empleadosLista} editando={eventoEdicion ?? undefined} cerrar={cerrarFormulario} onGuardado={onGuardado} />}
+        {!formulario && vista === "mensajes" && (
+          <ListaMensajes
+            mensajes={mensajes}
+            usuarioId={usuario.usuarioId}
+            nuevo={() => {
+              setMensajeEdicion(null);
+              setFormulario("mensajes");
+            }}
+            editar={(mensaje) => {
+              setMensajeEdicion(mensaje);
+              setFormulario("mensajes");
+            }}
+            avisar={setError}
+            verDetalle={(dato) => setDetalle({ tipo: "mensaje", dato })}
+            leer={marcarMensajeLeido}
+            borrar={borrarMensajePropio}
+          />
+        )}
+        {!formulario && vista === "tareas" && (
+          <ListaTareas
+            tareas={tareas}
+            usuarioId={usuario.usuarioId}
+            nuevo={() => {
+              setTareaEdicion(null);
+              setFormulario("tareas");
+            }}
+            editar={(tarea) => {
+              setTareaEdicion(tarea);
+              setFormulario("tareas");
+            }}
+            avisar={setError}
+            verDetalle={(dato) => setDetalle({ tipo: "tarea", dato })}
+            completar={completarTareaPendiente}
+            borrar={borrarTareaPropia}
+          />
+        )}
+        {!formulario && vista === "eventos" && (
+          <ListaEventos
+            eventos={eventosLista}
+            usuarioId={usuario.usuarioId}
+            nuevo={() => {
+              setEventoEdicion(null);
+              setFormulario("eventos");
+            }}
+            editar={(evento) => {
+              setEventoEdicion(evento);
+              setFormulario("eventos");
+            }}
+            verDetalle={(dato) => setDetalle({ tipo: "evento", dato })}
+            borrar={borrarEventoPropio}
+          />
+        )}
+        {formulario === "mensajes" && (
+          <FormularioMensaje
+            grupos={gruposLista}
+            empleados={empleadosLista}
+            editando={mensajeEdicion ?? undefined}
+            cerrar={cerrarFormulario}
+            onGuardado={onGuardado}
+          />
+        )}
+        {formulario === "tareas" && (
+          <FormularioTarea
+            grupos={gruposLista}
+            empleados={empleadosLista}
+            editando={tareaEdicion ?? undefined}
+            cerrar={cerrarFormulario}
+            onGuardado={onGuardado}
+          />
+        )}
+        {formulario === "eventos" && (
+          <FormularioEvento
+            grupos={gruposLista}
+            empleados={empleadosLista}
+            editando={eventoEdicion ?? undefined}
+            cerrar={cerrarFormulario}
+            onGuardado={onGuardado}
+          />
+        )}
         {formulario === "grupo" && (
           <FormularioGrupo
             empleados={empleadosLista}
@@ -392,13 +566,49 @@ function App() {
         )}
       </main>
       <footer>Copyright © Gal Work Space</footer>
-      {error && <div className="notificacion-error alert alert-danger" role="alert"><span>{error}</span><button className="btn-close" aria-label="Cerrar" onClick={() => setError("")} /></div>}
-      {exito && <div className="notificacion-exito alert alert-success" role="status"><span>{exito}</span><button className="btn-close" aria-label="Cerrar" onClick={() => setExito("")} /></div>}
-      {detalle?.tipo === "empleado" && <DetalleEmpleado dato={detalle.dato} grupos={gruposLista} cerrar={() => setDetalle(null)} />}
-      {detalle?.tipo === "grupo" && <DetalleGrupo dato={detalle.dato} empleados={empleadosLista} cerrar={() => setDetalle(null)} />}
-      {detalle?.tipo === "mensaje" && <DetalleMensaje dato={detalle.dato} cerrar={() => setDetalle(null)} />}
-      {detalle?.tipo === "tarea" && <DetalleTarea dato={detalle.dato} cerrar={() => setDetalle(null)} />}
-      {detalle?.tipo === "evento" && <DetalleEvento dato={detalle.dato} cerrar={() => setDetalle(null)} />}
+      {error && (
+        <div className="notificacion-error alert alert-danger" role="alert">
+          <span>{error}</span>
+          <button
+            className="btn-close"
+            aria-label="Cerrar"
+            onClick={() => setError("")}
+          />
+        </div>
+      )}
+      {exito && (!esAvisoVisita || vista === "inicio") && (
+        <div className="notificacion-exito alert alert-success" role="status">
+          <span>{exito}</span>
+          <button
+            className="btn-close"
+            aria-label="Cerrar"
+            onClick={() => setExito("")}
+          />
+        </div>
+      )}
+      {detalle?.tipo === "empleado" && (
+        <DetalleEmpleado
+          dato={detalle.dato}
+          grupos={gruposLista}
+          cerrar={() => setDetalle(null)}
+        />
+      )}
+      {detalle?.tipo === "grupo" && (
+        <DetalleGrupo
+          dato={detalle.dato}
+          empleados={empleadosLista}
+          cerrar={() => setDetalle(null)}
+        />
+      )}
+      {detalle?.tipo === "mensaje" && (
+        <DetalleMensaje dato={detalle.dato} cerrar={() => setDetalle(null)} />
+      )}
+      {detalle?.tipo === "tarea" && (
+        <DetalleTarea dato={detalle.dato} cerrar={() => setDetalle(null)} />
+      )}
+      {detalle?.tipo === "evento" && (
+        <DetalleEvento dato={detalle.dato} cerrar={() => setDetalle(null)} />
+      )}
     </div>
   );
 }

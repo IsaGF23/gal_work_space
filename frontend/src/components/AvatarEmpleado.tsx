@@ -11,11 +11,12 @@ const origenApi = API_BASE_URL.replace(/\/api\/?$/, "");
 
 export function AvatarEmpleado({ foto, nombre, className = "" }: Props) {
   const [rutaFallida, setRutaFallida] = useState<string | null>(null);
-  const rutaFoto = foto?.startsWith("http://") || foto?.startsWith("https://")
-    ? foto
-    : foto
-      ? `${origenApi}${foto.startsWith("/") ? foto : `/${foto}`}`
-      : "";
+  const rutaFoto =
+    foto?.startsWith("http://") || foto?.startsWith("https://")
+      ? foto
+      : foto
+        ? `${origenApi}${foto.startsWith("/") ? foto : `/${foto}`}`
+        : "";
   const mostrarImagen = Boolean(rutaFoto) && rutaFoto !== rutaFallida;
 
   return mostrarImagen ? (

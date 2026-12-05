@@ -1,4 +1,5 @@
 package es.galworkspace.backend.dto.auth;
+
 import lombok.Builder;
 
 @Builder

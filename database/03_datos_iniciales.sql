@@ -8,7 +8,7 @@
 --   * Las calles corresponden a viales conocidos de Ferrol; los numeros
 --     se usan como datos de prueba y NO identifican domicilios reales
 --     de las personas ficticias.
---   * Todos los usuarios usan la misma contrasena de prueba: password
+--   * Todos los usuarios usan la misma contrasena de prueba: 1234
 --     (hash BCrypt compatible con Spring Security). Cambiarla antes de
 --     cualquier uso real y no reutilizar estos datos en produccion.
 --   * Se insertan datos solo en: personas, empleados, usuarios, email,
@@ -85,36 +85,36 @@ INSERT INTO empleados (id, id_persona, fecha_alta, estado, sueldo, foto) VALUES
 
 -- 3. USUARIOS (30; dos administradores y 28 usuarios)
 INSERT INTO usuarios (id, id_empleado, username, email_acceso, password_hash, rol) VALUES
-    (1, 1, 'ana_paz', 'ana_paz@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin'),
-    (2, 2, 'luis_vidal', 'luis_vidal@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin'),
-    (3, 3, 'marta_lago', 'marta_lago@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (4, 4, 'pablo_rey', 'pablo_rey@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (5, 5, 'noa_soto', 'noa_soto@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (6, 6, 'hugo_lamas', 'hugo_lamas@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (7, 7, 'iria_diaz', 'iria_diaz@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (8, 8, 'diego_paz', 'diego_paz@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (9, 9, 'sara_rey', 'sara_rey@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (10, 10, 'ivan_lago', 'ivan_lago@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (11, 11, 'nerea_soto', 'nerea_soto@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (12, 12, 'alex_vidal', 'alex_vidal@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (13, 13, 'lara_paz', 'lara_paz@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (14, 14, 'roi_lamas', 'roi_lamas@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (15, 15, 'elena_rey', 'elena_rey@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (16, 16, 'mario_soto', 'mario_soto@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (17, 17, 'celia_lago', 'celia_lago@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (18, 18, 'brais_diaz', 'brais_diaz@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (19, 19, 'alba_vidal', 'alba_vidal@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (20, 20, 'joel_rey', 'joel_rey@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (21, 21, 'ines_paz', 'ines_paz@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (22, 22, 'eric_lamas', 'eric_lamas@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (23, 23, 'sonia_soto', 'sonia_soto@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (24, 24, 'teo_lago', 'teo_lago@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (25, 25, 'eva_rey', 'eva_rey@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (26, 26, 'nico_diaz', 'nico_diaz@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (27, 27, 'rita_soto', 'rita_soto@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (28, 28, 'xoel_lago', 'xoel_lago@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (29, 29, 'aroa_vidal', 'aroa_vidal@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-    (30, 30, 'dani_lamas', 'dani_lamas@gws.es', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user');
+    (1, 1, 'ana_paz', 'ana_paz@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'admin'),
+    (2, 2, 'luis_vidal', 'luis_vidal@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'admin'),
+    (3, 3, 'marta_lago', 'marta_lago@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (4, 4, 'pablo_rey', 'pablo_rey@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (5, 5, 'noa_soto', 'noa_soto@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (6, 6, 'hugo_lamas', 'hugo_lamas@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (7, 7, 'iria_diaz', 'iria_diaz@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (8, 8, 'diego_paz', 'diego_paz@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (9, 9, 'sara_rey', 'sara_rey@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (10, 10, 'ivan_lago', 'ivan_lago@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (11, 11, 'nerea_soto', 'nerea_soto@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (12, 12, 'alex_vidal', 'alex_vidal@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (13, 13, 'lara_paz', 'lara_paz@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (14, 14, 'roi_lamas', 'roi_lamas@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (15, 15, 'elena_rey', 'elena_rey@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (16, 16, 'mario_soto', 'mario_soto@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (17, 17, 'celia_lago', 'celia_lago@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (18, 18, 'brais_diaz', 'brais_diaz@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (19, 19, 'alba_vidal', 'alba_vidal@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (20, 20, 'joel_rey', 'joel_rey@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (21, 21, 'ines_paz', 'ines_paz@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (22, 22, 'eric_lamas', 'eric_lamas@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (23, 23, 'sonia_soto', 'sonia_soto@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (24, 24, 'teo_lago', 'teo_lago@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (25, 25, 'eva_rey', 'eva_rey@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (26, 26, 'nico_diaz', 'nico_diaz@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (27, 27, 'rita_soto', 'rita_soto@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (28, 28, 'xoel_lago', 'xoel_lago@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (29, 29, 'aroa_vidal', 'aroa_vidal@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user'),
+    (30, 30, 'dani_lamas', 'dani_lamas@gws.es', '$2a$10$UR/LuFwFBMtS9etPx0bXreYmTUHk9S.1XriCZGqYdOmwTQ9Fuh1.u', 'user');
 
 -- 4. EMAIL (un Gmail por persona y Outlook adicional para algunas)
 INSERT INTO email (id, id_persona, email) VALUES

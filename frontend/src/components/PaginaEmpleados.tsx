@@ -40,7 +40,10 @@ export function PaginaEmpleados({
             key={empleado.id}
             onClick={() => verDetalle(empleado)}
           >
-            <AvatarEmpleado foto={empleado.foto} nombre={`${empleado.nombre} ${empleado.apellido1}`} />
+            <AvatarEmpleado
+              foto={empleado.foto}
+              nombre={`${empleado.nombre} ${empleado.apellido1}`}
+            />
             <div className="empleado-nombre">
               <span>{empleado.nombre} </span>
               <span>{empleado.apellido1} </span>
@@ -57,7 +60,8 @@ export function PaginaEmpleados({
                 editar(empleado);
               }}
             >
-              <span className="texto-accion">Editar</span><i className="bi bi-pencil icono-accion" aria-hidden="true" />
+              <span className="texto-accion">Editar</span>
+              <i className="bi bi-pencil icono-accion" aria-hidden="true" />
             </button>
           </article>
         ))}

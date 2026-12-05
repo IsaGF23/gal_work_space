@@ -45,7 +45,8 @@ export function PaginaGrupos({
                   editar(grupo);
                 }}
               >
-                <span className="texto-accion">Editar</span><i className="bi bi-pencil icono-accion" aria-hidden="true" />
+                <span className="texto-accion">Editar</span>
+                <i className="bi bi-pencil icono-accion" aria-hidden="true" />
               </button>
               <button
                 className="btn btn-danger"
@@ -54,7 +55,8 @@ export function PaginaGrupos({
                   void borrar(grupo.id);
                 }}
               >
-                <span className="texto-accion">Borrar</span><i className="bi bi-trash icono-accion" aria-hidden="true" />
+                <span className="texto-accion">Borrar</span>
+                <i className="bi bi-trash icono-accion" aria-hidden="true" />
               </button>
             </div>
           </article>
