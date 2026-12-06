@@ -18,26 +18,36 @@ class GrupoController {
 
     private final GrupoService grupoService;
 
+
+    //GET: obtener todos los grupos
     @GetMapping
     public List<GrupoResponseDTO> listarGrupos() {
         return grupoService.obtenerGrupos();
     }
 
+
+    //GET: obtener un grupo
     @GetMapping("/{id}")
     public GrupoResponseDTO getGrupo(@PathVariable Integer id) {
         return grupoService.getGrupoResponseDTO(id);
     }
 
+
+    //POST: dar de alta un nuevo grupo
     @PostMapping
     public GrupoResponseDTO createGrupo(@Valid @RequestBody GrupoCreateDTO dto) {
         return grupoService.crearGrupo(dto);
     }
 
+
+    //PUT: modificar un grupo
     @PutMapping("/{id}")
     public GrupoResponseDTO updateGrupo(@PathVariable Integer id, @Valid @RequestBody GrupoUpdateDTO dto) {
         return grupoService.actualizarGrupo(id, dto);
     }
 
+
+    //DELETE: eliminar un grupo
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteGrupo(@PathVariable Integer id) {

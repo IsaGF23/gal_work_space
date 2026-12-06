@@ -2,6 +2,7 @@ export type Rol = "admin" | "user";
 export type Importancia = "urgente" | "importante" | "medio" | "bajo";
 export type EstadoEmpleado = "activo" | "baja" | "vacaciones";
 
+//Interface que se relacionan con los DTOs de respuestas que llegan desde el backend
 export interface UsuarioSesion {
   token: string;
   usuarioId: number;

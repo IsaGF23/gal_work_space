@@ -17,6 +17,9 @@ interface Props {
 const fechaParaInput = (fecha?: string) =>
   fecha ? new Date(fecha).toISOString().slice(0, 16) : "";
 
+
+
+//Contenido: interior plantilla formulario especifico evento
 export function FormularioEvento({
   grupos,
   empleados,

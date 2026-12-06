@@ -6,6 +6,8 @@ interface Props {
   children: ReactNode;
 }
 
+
+//Componente: plantilla del elemento emergente
 export function DetalleModal({ titulo, cerrar, children }: Props) {
   return (
     <div className="modal-fondo" onClick={cerrar}>

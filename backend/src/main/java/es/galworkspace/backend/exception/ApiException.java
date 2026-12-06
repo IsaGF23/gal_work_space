@@ -2,7 +2,10 @@ package es.galworkspace.backend.exception;
 
 import org.springframework.http.HttpStatus;
 
-/* Esta clase centraliza la creación de errores para todo tipo de excepciones. */
+/**
+ * Excepción personalizada que centraliza los errores de la API
+ * Permite asociar error y codigo
+ */
 public class ApiException extends RuntimeException {
     
     private final HttpStatus status;

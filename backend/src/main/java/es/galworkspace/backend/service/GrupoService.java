@@ -23,6 +23,9 @@ public class GrupoService {
     private final EmpleadoGrupoRepository empleadoGrupoRepo;
     private final GrupoMapper grupoMapper;
 
+    
+
+    // Obtiene todos los grupos de tipo departamento.
     @Transactional(readOnly = true)
     public List<GrupoResponseDTO> obtenerGrupos() {
         return grupoRepo.findByTipoOrderByIdAsc(TipoGrupo.departamento)
@@ -31,6 +34,8 @@ public class GrupoService {
                 .toList();
     }
 
+
+    // Busca un grupo por su identificador.
     @Transactional(readOnly = true)
     public Grupo obtenerGrupo(Integer id) {
         return grupoRepo.findById(id)
@@ -38,11 +43,15 @@ public class GrupoService {
                 );
     }
 
+
+    // Obtiene un grupo y lo devuelve en formato DTO.
     @Transactional(readOnly = true)
     public GrupoResponseDTO getGrupoResponseDTO(Integer id) {
         return construirRespuestaGrupo(obtenerGrupo(id));
     }
 
+    
+    // Prepara los datos del grupo y los empleados que pertenecen a él.
     private GrupoResponseDTO construirRespuestaGrupo(Grupo grupo) {
 
         List<Integer> empleadosIds = empleadoGrupoRepo.findByGrupoId(grupo.getId())
@@ -53,6 +62,8 @@ public class GrupoService {
         return grupoMapper.toDTO(grupo, empleadosIds);
     }
 
+
+    // Comprueba que el grupo indicado sea de tipo departamento.
     private Grupo obtenerDepartamento(Integer id) {
         Grupo grupo = obtenerGrupo(id);
 
@@ -64,6 +75,8 @@ public class GrupoService {
         return grupo;
     }
 
+
+    // Crea un grupo nuevo y añade los empleados seleccionados.
     @Transactional
     public GrupoResponseDTO crearGrupo(GrupoCreateDTO dto) {
 
@@ -86,6 +99,8 @@ public class GrupoService {
         return construirRespuestaGrupo(grupo);
     }
 
+
+    // Actualiza los datos de un grupo y sus empleados.
     @Transactional
     public GrupoResponseDTO actualizarGrupo(Integer id, GrupoUpdateDTO dto) {
 
@@ -109,6 +124,8 @@ public class GrupoService {
         return construirRespuestaGrupo(grupo);
     }
 
+
+    // Genera la referencia del grupo y comprueba que tenga un formato válido.
     private String generarReferencia(String nombre) {
 
         String ref = GeneradorReferenciaGrupo.fromName(nombre);
@@ -124,6 +141,8 @@ public class GrupoService {
         return ref;
     }
 
+
+    // Actualiza los empleados que pertenecen al grupo según la lista recibida.
     private void sincronizarEmpleados(Grupo grupo, List<Integer> empleadosIds) {
 
         Set<Integer> idsDeseados = empleadosIds == null
@@ -154,12 +173,16 @@ public class GrupoService {
         }
     }
 
+
+    // Elimina un grupo de departamento.
     @Transactional
     public void eliminarGrupo(Integer id) {
         obtenerDepartamento(id);
         grupoRepo.deleteById(id);
     }
 
+
+    // Busca y devuelve el grupo general de la aplicación.
     @Transactional(readOnly = true)
     public Grupo obtenerGrupoGeneral() {
         return grupoRepo.findByTipo(TipoGrupo.general)

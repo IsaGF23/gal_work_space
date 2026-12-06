@@ -2,6 +2,9 @@ import { API_BASE_URL } from "./config";
 
 const obtenerToken = () => localStorage.getItem("gws_token");
 
+//Plantilla comun para todas las peticiones
+//Esta plantilla es usada por todas las Apis que intervienen en el CRUD
+//Manejo de errores
 export async function peticionHttp<T>(
   ruta: string,
   opciones: RequestInit = {},

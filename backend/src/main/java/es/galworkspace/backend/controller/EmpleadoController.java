@@ -18,21 +18,29 @@ class EmpleadoController {
 
     private final EmpleadoService empleadoService;
 
+
+    //GET: obtener todos los empleados
     @GetMapping
-    public List<EmpleadoResponseDTO> listarEmpelados() {
+    public List<EmpleadoResponseDTO> listarEmpleados() {
         return empleadoService.obtenerEmpleados();
     }
 
+
+    //GET: obtener un empleado
     @GetMapping("/{id}")
     public EmpleadoResponseDTO getEmpleado(@PathVariable Integer id) {
         return empleadoService.getEmpleadoResponseDTO(id);
     }
 
+
+    //POST: dar de alta un empleado sin foto
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public EmpleadoResponseDTO createEmpleado(@Valid @RequestBody EmpleadoCreateDTO dto) {
         return empleadoService.crearEmpleado(dto);
     }
 
+
+    //POST: dar de alta un empleado con foto
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public EmpleadoResponseDTO createEmpleadoConFoto(
             @Valid @RequestPart("datos") EmpleadoCreateDTO dto,
@@ -40,11 +48,15 @@ class EmpleadoController {
         return empleadoService.crearEmpleado(dto, foto);
     }
 
+
+    //PUT: modificar un empleado sin foto
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public EmpleadoResponseDTO updateEmpleado(@PathVariable Integer id, @Valid @RequestBody EmpleadoUpdateDTO dto) {
         return empleadoService.actualizarEmpleado(id, dto);
     }
 
+
+    //PUT: modificar un empleado con foto
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public EmpleadoResponseDTO updateEmpleadoConFoto(
             @PathVariable Integer id,
@@ -53,6 +65,8 @@ class EmpleadoController {
         return empleadoService.actualizarEmpleado(id, dto, foto);
     }
 
+
+    //PATCH: modificar estado de un empleado
     @PatchMapping("/{id}/estado")
     public void updateEstado(@PathVariable Integer id, @Valid @RequestBody EstadoDTO dto) {
         empleadoService.modificarEstado(id, dto);

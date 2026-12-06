@@ -1,5 +1,8 @@
 import type { Tarea } from "../types";
 import { DetalleModal } from "./DetalleModal";
+
+
+//Componente: forma emergente detalles de la tarea
 export function DetalleTarea({
   dato,
   cerrar,

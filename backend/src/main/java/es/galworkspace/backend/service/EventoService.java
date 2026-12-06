@@ -32,6 +32,8 @@ public class EventoService {
     private final GrupoService grupoService;
     private final EventoMapper eventoMapper;
 
+
+    // Obtiene los eventos a los que tiene acceso el usuario activo.
     @Transactional(readOnly = true)
     public List<EventoResponseDTO> obtenerEventos() {
 
@@ -56,6 +58,8 @@ public class EventoService {
                 .toList();
     }
 
+    
+    // Busca un evento por su ID.
     @Transactional(readOnly = true)
     public Evento obtenerEvento(Integer id) {
 
@@ -63,6 +67,8 @@ public class EventoService {
                 .orElseThrow(() -> ApiException.notFound("Evento no encontrado."));
     }
 
+
+    // Obtiene un evento y comprueba que el usuario tenga acceso.
     @Transactional(readOnly = true)
     public EventoResponseDTO getEventoResponseDTO(Integer id) {
 
@@ -72,6 +78,8 @@ public class EventoService {
         return construirRespuestaEvento(evento);
     }
 
+
+    // Comprueba si el usuario es el creador o pertenece a un grupo destinatario.
     private void comprobarAcceso(Evento evento) {
 
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
@@ -94,11 +102,15 @@ public class EventoService {
         }
     }
 
+
+    // Convierte un evento a DTO incluyendo el nombre de su creador.
     private EventoResponseDTO construirRespuestaEvento(Evento evento) {
 
         return eventoMapper.toDTO(evento, obtenerNombreCompleto(evento.getCreador()));
     }
 
+
+    // Obtiene el nombre completo del usuario a partir de sus datos personales.
     private String obtenerNombreCompleto(Usuario usuario) {
 
         Persona persona = usuario.getEmpleado().getPersona();
@@ -111,6 +123,8 @@ public class EventoService {
                         : " " + persona.getApellido2());
     }
 
+
+    // Crea un evento y lo asigna a los grupos destinatarios indicados.
     @Transactional
     public EventoResponseDTO crearEvento(EventoCreateDTO dto) {
 
@@ -130,6 +144,8 @@ public class EventoService {
         return construirRespuestaEvento(evento);
     }
 
+
+    // Actualiza un evento y sus grupos destinatarios si el usuario es su creador.
     @Transactional
     public EventoResponseDTO editarEvento(Integer id, EventoCreateDTO dto) {
         Evento evento = obtenerEvento(id);
@@ -155,6 +171,8 @@ public class EventoService {
         return construirRespuestaEvento(evento);
     }
 
+
+    // Obtiene y comprueba los grupos seleccionados como destinatarios.
     private Set<Integer> obtenerGrupos(DestinatariosDTO destinatarios) {
 
         if (destinatarios == null) {
@@ -184,6 +202,8 @@ public class EventoService {
         return ids;
     }
 
+
+    // Guarda las relaciones entre el evento y los grupos destinatarios.
     private void sincronizarGrupos(Evento evento, Set<Integer> idsGrupos) {
 
         for (Integer grupoId : idsGrupos) {
@@ -199,6 +219,8 @@ public class EventoService {
         }
     }
 
+
+    // Elimina un evento si el usuario activo es su creador.
     @Transactional
     public void eliminarEvento(Integer id) {
 

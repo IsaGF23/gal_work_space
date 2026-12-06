@@ -8,6 +8,8 @@ interface Props {
   cerrarSesion: () => void;
 }
 
+
+//Componente: barra navegación visible siempre
 export function BarraNavegacion({
   usuario,
   departamento,

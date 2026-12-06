@@ -9,6 +9,8 @@ interface Props {
 
 const origenApi = API_BASE_URL.replace(/\/api\/?$/, "");
 
+
+//Componente: foto del empleado
 export function AvatarEmpleado({ foto, nombre, className = "" }: Props) {
   const [rutaFallida, setRutaFallida] = useState<string | null>(null);
   const rutaFoto =

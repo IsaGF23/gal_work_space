@@ -17,6 +17,11 @@ import java.util.Date;
 import java.util.Optional;
 import java.util.Set;
 
+
+/**
+ * Servicio encargado de generar y validar los tokens JWT utilizados
+ * para autenticar a los usuarios de la aplicación.
+ */
 @Service
 @RequiredArgsConstructor
 public class JwtService {

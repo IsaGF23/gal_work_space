@@ -17,27 +17,36 @@ class EventoController {
 
     private final EventoService eventoService;
 
+    //GET: obtener todos los eventos
     @GetMapping
     public List<EventoResponseDTO> listarEventos() {
         return eventoService.obtenerEventos();
     }
 
+
+    //GET: obtener un evento
     @GetMapping("/{id}")
     public EventoResponseDTO getEvento(@PathVariable Integer id) {
         return eventoService.getEventoResponseDTO(id);
     }
 
+
+    //POST: dar de alta un nuevo evento
     @PostMapping
     public EventoResponseDTO createEvento(@Valid @RequestBody EventoCreateDTO dto) {
         return eventoService.crearEvento(dto);
     }
 
+
+    //PUT: modificar un evento
     @PutMapping("/{id}")
     public EventoResponseDTO updateEvento(@PathVariable Integer id,
                                           @Valid @RequestBody EventoCreateDTO dto) {
         return eventoService.editarEvento(id, dto);
     }
 
+
+    //DELETE: eliminar un evento
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void edeleteEvento(@PathVariable Integer id) {

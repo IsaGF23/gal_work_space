@@ -22,6 +22,8 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final JwtService jwt;
 
+
+    // Comprueba las credenciales del usuario y, si son correctas, genera el token JWT con sus datos.
     @Transactional(readOnly = true)
     public LoginResponseDTO login(LoginDTO d) {
         Usuario usuario = users.findByEmailAcceso(d.email_acceso())
@@ -43,6 +45,7 @@ public class AuthService {
         );
     }
 
+    // Busca un usuario por su identificador y devuelve un error si no existe.
     @Transactional(readOnly = true)
     public Usuario byId(Integer id) {
         return users.findById(id)

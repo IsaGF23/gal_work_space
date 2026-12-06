@@ -1,3 +1,4 @@
+/* Variables y estilos base */
 :root {
   --lila: #dfa0ee;
   --lila-claro: #f8edfb;
@@ -22,6 +23,10 @@ button {
   display: flex;
   flex-direction: column;
 }
+
+
+
+/* Cabecera, contenido principal y pie */
 .barra {
   min-height: 74px;
   position: fixed;
@@ -71,6 +76,10 @@ button {
   color: #111 !important;
   font-size: 1.15rem;
 }
+
+
+
+/* Página de inicio */
 .main {
   height: 100svh;
   overflow-y: auto;
@@ -118,6 +127,10 @@ footer {
   text-align: center;
   font-size: 0.8rem;
 }
+
+
+
+/* Notificaciones */
 .notificacion-error {
   position: fixed;
   right: 1rem;
@@ -156,6 +169,10 @@ footer {
   flex: 0 0 auto;
   padding: 0.5rem;
 }
+
+
+
+/* Listas y filas */
 .subbarra {
   background: var(--lila-claro);
   margin: -2rem -2rem 2rem;
@@ -214,6 +231,7 @@ h1 {
 .evento-fila {
   background: #e6c1ee;
 }
+/* Formularios */
 .formulario-pagina .subbarra {
   margin-bottom: 2rem;
 }
@@ -283,6 +301,10 @@ h1 {
 .formulario-grupo {
   max-width: 900px;
 }
+
+
+
+/* Detalles y modales */
 .detalle-modal {
   position: relative;
   background: #fff;
@@ -314,6 +336,10 @@ h1 {
 .detalle-datos p {
   margin: 0.35rem 0;
 }
+
+
+
+/* Gestión y empleados */
 .gestion-inicio {
   margin-top: 3rem;
 }
@@ -387,6 +413,10 @@ h1 {
   height: 70px;
   font-size: 2rem;
 }
+
+
+
+/* Login y comportamiento responsive */
 .login {
   min-height: 100svh;
   display: grid;

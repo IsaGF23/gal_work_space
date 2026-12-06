@@ -1,5 +1,8 @@
 import type { Mensaje } from "../types";
 import { DetalleModal } from "./DetalleModal";
+
+
+//Componente: forma emergente detalles del mensaje
 export function DetalleMensaje({
   dato,
   cerrar,

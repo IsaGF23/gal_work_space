@@ -24,8 +24,10 @@ class ContactosController {
     private final TelefonoRepository telefonoRepo;
     private final EmailRepository emailRepo;
 
-    // TELÉFONOS
+    
+    // SECCION TELÉFONOS
 
+    //GET: obtener todos los telefonos de un empleado
     @GetMapping("/personas/{id}/telefonos")
     public List<TelefonoResponseDTO> listarTelefonos(@PathVariable Integer id) {
         persona(id);
@@ -36,6 +38,7 @@ class ContactosController {
                 .toList();
     }
 
+    //POST: dar de alta un telefono
     @PostMapping("/personas/{id}/telefonos")
     public TelefonoResponseDTO createTelefono(@PathVariable Integer id, @Valid @RequestBody ContactoDTO dto) {
 
@@ -49,6 +52,8 @@ class ContactosController {
         return new TelefonoResponseDTO(telefono.getId(),  id, telefono.getNumero());
     }
 
+
+    //PUT: modificar un numero telefono de un empleado
     @PutMapping("/telefonos/{id}")
     public TelefonoResponseDTO updateTelefono(@PathVariable Integer id, @Valid @RequestBody ContactoDTO dto) {
 
@@ -61,6 +66,8 @@ class ContactosController {
         return new TelefonoResponseDTO(telefono.getId(), telefono.getPersona().getId(), telefono.getNumero());
     }
 
+
+    //DELETE: borrar numero telefono
     @DeleteMapping("/telefonos/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTelefono(@PathVariable Integer id) {
@@ -70,8 +77,10 @@ class ContactosController {
         telefonoRepo.delete(telefono);
     }
 
-    // EMAILS
 
+    // SECCION EMAILS
+
+    //GET: obtener todos los email de un empleado
     @GetMapping("/personas/{id}/emails")
     public List<EmailResponseDTO> listarEmails(@PathVariable Integer id) {
         persona(id);
@@ -82,6 +91,7 @@ class ContactosController {
                 .toList();
     }
 
+    //POST: dar de alta un nuevo email
     @PostMapping("/personas/{id}/emails")
     public EmailResponseDTO createEmail(@PathVariable Integer id, @Valid @RequestBody ContactoDTO dto) {
 
@@ -94,6 +104,7 @@ class ContactosController {
         return new EmailResponseDTO(email.getId(), id, email.getEmail());
     }
 
+    //PUT: modificar un email de un empleado
     @PutMapping("/emails/{id}")
     public EmailResponseDTO updateEmail(@PathVariable Integer id, @Valid @RequestBody ContactoDTO dto) {
 
@@ -106,6 +117,7 @@ class ContactosController {
         return new EmailResponseDTO(email.getId(), email.getPersona().getId(), email.getEmail());
     }
 
+    //DELETE: eliminar una email de un empleado
     @DeleteMapping("/emails/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEmail(@PathVariable Integer id) {
@@ -115,6 +127,7 @@ class ContactosController {
         emailRepo.delete(email);
     }
 
+    //Funcion que comprueba la existencia o no de una persona
     private Persona persona(Integer id) {
         return personaRepo.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Persona no encontrada."));

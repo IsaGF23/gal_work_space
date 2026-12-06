@@ -16,6 +16,8 @@ public class UsuarioActivoService {
 
     private final UsuarioRepository usuarioRepo;
 
+
+    // Obtener usuario activo
     public Usuario obtenerUsuarioActivo() {
         
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();

@@ -29,6 +29,8 @@ public class MensajeService {
     private final GrupoService grupoService;
     private final MensajeMapper mensajeMapper;
 
+
+    // Obtiene los mensajes que ha creado el usuario o de los que es destinatario.
     @Transactional(readOnly = true)
     public List<MensajeResponseDTO> obtenerMensajes() {
 
@@ -47,12 +49,16 @@ public class MensajeService {
                 .toList();
     }
 
+
+    // Busca un mensaje por su ID. Si no existe, devuelve un error.
     @Transactional(readOnly = true)
     public Mensaje obtenerMensaje(Integer id) {
         return mensajeRepo.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Mensaje no encontrado."));
     }
 
+    
+    // Obtiene los datos de un mensaje y comprueba que el usuario tenga permiso para verlo.
     @Transactional(readOnly = true)
     public MensajeResponseDTO getMensajeResponseDTO(Integer id) {
         
@@ -62,6 +68,8 @@ public class MensajeService {
         return construirRespuestaMensaje(mensaje);
     }
 
+
+    // Comprueba que el usuario sea el creador o uno de los destinatarios del mensaje.
     private void comprobarAcceso(Mensaje mensaje) {
 
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
@@ -76,6 +84,8 @@ public class MensajeService {
         }
     }
 
+
+    // Construye la respuesta del mensaje, incluyendo su estado de lectura.
     private MensajeResponseDTO construirRespuestaMensaje(Mensaje mensaje) {
 
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
@@ -102,6 +112,8 @@ public class MensajeService {
         return mensajeMapper.toDTO(mensaje, obtenerNombreCompleto(mensaje.getCreador()), leido, todosLeidos);
     }
 
+
+    // Devuelve el nombre completo de un usuario a partir de sus datos personales.
     private String obtenerNombreCompleto(Usuario usuario) {
         
         Persona persona = usuario.getEmpleado().getPersona();
@@ -114,6 +126,8 @@ public class MensajeService {
                         : " " + persona.getApellido2());
     }
 
+
+    // Crea un mensaje nuevo y guarda sus grupos y empleados destinatarios.
     @Transactional
     public MensajeResponseDTO crearMensaje(MensajeCreateDTO dto) {
 
@@ -128,6 +142,8 @@ public class MensajeService {
         return construirRespuestaMensaje(mensaje);
     }
 
+
+    // Actualiza un mensaje si el usuario es su creador y todavía nadie lo ha leído.
     @Transactional
     public MensajeResponseDTO editarMensaje(Integer id, MensajeCreateDTO dto) {
         Mensaje mensaje = obtenerMensaje(id);
@@ -154,6 +170,8 @@ public class MensajeService {
         return construirRespuestaMensaje(mensaje);
     }
 
+
+    // Obtiene los grupos seleccionados como destinatarios y comprueba que sean válidos.
     private Set<Integer> obtenerGrupos(DestinatariosDTO destinatarios) {
 
         if (destinatarios == null) {
@@ -182,6 +200,8 @@ public class MensajeService {
         return ids;
     }
 
+
+    // Obtiene todos los empleados destinatarios
     private Set<Integer> obtenerEmpleadosDestinatarios(DestinatariosDTO destinatarios) {
 
         Set<Integer> ids = new LinkedHashSet<>();
@@ -205,6 +225,8 @@ public class MensajeService {
         return ids;
     }
 
+
+    // Guarda la relación entre el mensaje y los grupos seleccionados.
     private void sincronizarGrupos(Mensaje mensaje, DestinatariosDTO destinatarios) {
 
         for (Integer grupoId : obtenerGrupos(destinatarios)) {
@@ -220,6 +242,8 @@ public class MensajeService {
         }
     }
 
+
+    // Guarda la relación entre el mensaje y cada uno de los empleados destinatarios.
     private void sincronizarDestinatarios(Mensaje mensaje, DestinatariosDTO destinatarios) {
 
         for (Integer empleadoId : obtenerEmpleadosDestinatarios(destinatarios)) {
@@ -236,6 +260,8 @@ public class MensajeService {
         }
     }
 
+
+    // Elimina un mensaje
     @Transactional
     public void eliminarMensaje(Integer id) {
         Mensaje mensaje = obtenerMensaje(id);
@@ -247,6 +273,8 @@ public class MensajeService {
         mensajeRepo.delete(mensaje);
     }
 
+
+    // Cambia el estado de lectura del mensaje
     @Transactional
     public boolean marcarComoLeido(Integer id) {
         obtenerMensaje(id);

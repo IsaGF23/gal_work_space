@@ -7,6 +7,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.nio.file.Paths;
 
+
+/**
+ * Configuracion de carpeta donde se guardan las imagenes
+ */
 @Configuration
 public class RecursosWebConfig implements WebMvcConfigurer {
 

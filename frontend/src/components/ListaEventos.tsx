@@ -8,6 +8,9 @@ interface Props {
   borrar: (id: number) => Promise<void>;
   editar: (evento: Evento) => void;
 }
+
+
+//Componente: contenido en formato de lista de eventos
 export function ListaEventos({
   eventos,
   usuarioId,

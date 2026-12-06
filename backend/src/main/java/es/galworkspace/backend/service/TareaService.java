@@ -29,6 +29,8 @@ public class TareaService {
     private final GrupoService grupoService;
     private final TareaMapper tareaMapper;
 
+
+    // Obtiene todas las tareas que ha creado el usuario o de las que es destinatario.
     @Transactional(readOnly = true)
     public List<TareaResponseDTO> obtenerTareas() {
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
@@ -45,12 +47,16 @@ public class TareaService {
                 .toList();
     }
 
+
+    // Busca una tarea por su ID
     @Transactional(readOnly = true)
     public Tarea obtenerTarea(Integer id) {
         return tareaRepo.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Tarea no encontrada."));
     }
 
+
+    // Obtiene los datos de una tarea y comprueba que el usuario tenga permiso para verla.
     @Transactional(readOnly = true)
     public TareaResponseDTO getTareaResponseDTO(Integer id) {
 
@@ -60,6 +66,8 @@ public class TareaService {
         return construirRespuestaTarea(tarea);
     }
 
+
+    // Comprueba que el usuario sea el creador o uno de los destinatarios de la tarea.
     private void comprobarAcceso(Tarea tarea) {
 
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();
@@ -75,10 +83,14 @@ public class TareaService {
         }
     }
 
+
+    // Convierte la tarea en un DTO para devolverlo al frontend.
     private TareaResponseDTO construirRespuestaTarea(Tarea tarea) {
         return tareaMapper.toDTO( tarea, obtenerNombreCompleto(tarea.getCreador()));
     }
 
+
+    // Devuelve el nombre completo del usuario que ha creado la tarea.
     private String obtenerNombreCompleto(Usuario usuario) {
 
         Persona persona = usuario.getEmpleado().getPersona();
@@ -91,6 +103,8 @@ public class TareaService {
                         : " " + persona.getApellido2());
     }
 
+
+    // Crea una tarea nueva y guarda sus grupos y empleados destinatarios.
     @Transactional
     public TareaResponseDTO crearTarea(TareaCreateDTO dto) {
         Tarea tarea = tareaMapper.toEntity(dto);
@@ -109,6 +123,8 @@ public class TareaService {
         return construirRespuestaTarea(tarea);
     }
 
+
+    // Actualiza una tarea si el usuario es su creador y todavía no está completada.
     @Transactional
     public TareaResponseDTO editarTarea(Integer id, TareaCreateDTO dto) {
         Tarea tarea = obtenerTarea(id);
@@ -135,6 +151,8 @@ public class TareaService {
         return construirRespuestaTarea(tarea);
     }
 
+
+    // Obtiene los grupos seleccionados como destinatarios y comprueba que sean válidos.
     private Set<Integer> obtenerGrupos(DestinatariosDTO destinatarios) {
         if (destinatarios == null) {
             throw ApiException.bad("Debe indicar destinatarios.");
@@ -162,6 +180,8 @@ public class TareaService {
         return ids;
     }
 
+
+    // Obtiene todos los empleados destinatarios
     private Set<Integer> obtenerEmpleadosDestinatarios(DestinatariosDTO destinatarios) {
 
         Set<Integer> ids = new LinkedHashSet<>();
@@ -184,6 +204,8 @@ public class TareaService {
         return ids;
     }
 
+
+    // Guarda la relación entre la tarea y los grupos seleccionados.
     private void sincronizarGrupos(Tarea tarea, DestinatariosDTO destinatarios) {
 
         for (Integer grupoId : obtenerGrupos(destinatarios)) {
@@ -199,6 +221,8 @@ public class TareaService {
         }
     }
 
+
+    // Guarda la relación entre la tarea y cada uno de los empleados destinatarios.
     private void sincronizarDestinatarios(Tarea tarea, DestinatariosDTO destinatarios) {
 
         for (Integer empleadoId : obtenerEmpleadosDestinatarios(destinatarios)) {
@@ -214,6 +238,8 @@ public class TareaService {
         }
     }
 
+
+    // Elimina una tarea
     @Transactional
     public void eliminarTarea(Integer id) {
 
@@ -226,6 +252,8 @@ public class TareaService {
         tareaRepo.delete(tarea);
     }
 
+
+    // Marca una tarea como completada
     @Transactional
     public TareaResponseDTO completarTarea(Integer id) {
 

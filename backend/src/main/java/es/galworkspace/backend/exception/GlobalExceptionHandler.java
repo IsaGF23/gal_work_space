@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.OffsetDateTime;
 import java.util.stream.Collectors;
 
+
+/**
+ * Esta clase gestiona las excepciones de la aplicación.
+ * Devuelve respuestas JSON 
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

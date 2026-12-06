@@ -8,6 +8,8 @@ interface Props {
   verDetalle: (grupo: Grupo) => void;
 }
 
+
+//Componente: contenido dentro de gestion de informacion de los grupos
 export function PaginaGrupos({
   grupos,
   nuevo,

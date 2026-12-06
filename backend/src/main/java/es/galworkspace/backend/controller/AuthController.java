@@ -15,15 +15,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
-
     private final AuthService authService;
     private final UsuarioActivoService usuarioActivoService;
 
+    //POST: login
     @PostMapping("/login")
     public Object login(@Valid @RequestBody LoginDTO loginDTO) {
         return authService.login(loginDTO);
     }
 
+    //GET: obtener informacion usuario activo
     @GetMapping("/usuario-activo")
     public UsuarioActivoResponseDTO getUsuarioActivo() {
         Usuario usuario = usuarioActivoService.obtenerUsuarioActivo();

@@ -28,6 +28,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+
+/**
+ * Configura la seguridad de la aplicación mediante Spring Security.
+ * Gestiona la autenticación JWT y el control de acceso a los endpoints.
+ */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {

@@ -20,6 +20,11 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 
+
+/**
+ * Gestiona los errores de autenticación y autorización de Spring Security.
+ * Devuelve respuestas con un formato JSON estandarizado.
+ */
 @Component
 @RequiredArgsConstructor
 public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {

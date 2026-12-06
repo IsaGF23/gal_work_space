@@ -15,6 +15,8 @@ interface Props {
   editando?: Tarea;
 }
 
+
+//Contenido: interior plantilla formulario especifico tarea
 export function FormularioTarea({
   grupos,
   empleados,

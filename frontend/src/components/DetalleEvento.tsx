@@ -1,5 +1,8 @@
 import type { Evento } from "../types";
 import { DetalleModal } from "./DetalleModal";
+
+
+//Componente: forma emergente detalles del evento
 export function DetalleEvento({
   dato,
   cerrar,

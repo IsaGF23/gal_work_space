@@ -8,6 +8,8 @@ interface Props {
   children?: ReactNode;
 }
 
+
+//Componente: botones del menu principal
 export function TarjetaContenido({
   titulo,
   icono,

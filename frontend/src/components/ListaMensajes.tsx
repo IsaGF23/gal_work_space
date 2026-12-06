@@ -12,6 +12,8 @@ interface Props {
   avisar: (mensaje: string) => void;
 }
 
+
+//Componente: contenido en formato de lista de mensajes
 export function ListaMensajes({
   mensajes,
   usuarioId,

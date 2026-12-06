@@ -15,6 +15,8 @@ interface Props {
   editando?: Mensaje;
 }
 
+
+//Contenido: interior plantilla formulario especifico formulario
 export function FormularioMensaje({
   grupos,
   empleados,

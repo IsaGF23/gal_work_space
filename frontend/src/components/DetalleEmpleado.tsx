@@ -1,6 +1,9 @@
 import type { Empleado, Grupo } from "../types";
 import { DetalleModal } from "./DetalleModal";
 import { AvatarEmpleado } from "./AvatarEmpleado";
+
+
+//Componente: forma emergente detalles del empleado
 export function DetalleEmpleado({
   dato,
   grupos,

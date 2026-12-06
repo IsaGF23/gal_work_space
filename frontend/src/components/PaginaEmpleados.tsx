@@ -8,6 +8,8 @@ interface Props {
   verDetalle: (empleado: Empleado) => void;
 }
 
+
+//Componente: contenido dentro de gestion de informacion de los empleados
 export function PaginaEmpleados({
   empleados,
   nuevo,

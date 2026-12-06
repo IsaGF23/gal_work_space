@@ -5,6 +5,8 @@ interface Props {
   avisar: (mensaje: string) => void;
 }
 
+
+//Componente: seccion gestion
 export function HomeGestion({ cambiarVista, avisar }: Props) {
   return (
     <section className="inicio gestion-inicio">

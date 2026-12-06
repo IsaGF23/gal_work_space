@@ -30,6 +30,8 @@ public class EmpleadoService {
     private final EmpleadoMapper empleadoMapper;
     private final AlmacenamientoImagenService almacenamientoImagenService;
 
+
+    // Obtiene todos los empleados
     @Transactional(readOnly = true)
     public List<EmpleadoResponseDTO> obtenerEmpleados() {
         return empleadoRepo.findAllByOrderByIdAsc()
@@ -38,20 +40,28 @@ public class EmpleadoService {
                 .toList();
     }
 
+    
+    // Busca un empleado por su ID
     public Empleado obtenerEmpleado(Integer id) {
         return empleadoRepo.findById(id).orElseThrow(() -> ApiException.notFound("Empleado no encontrado."));
     }
 
+
+    // Obtiene los datos de un empleado
     @Transactional(readOnly = true)
     public EmpleadoResponseDTO getEmpleadoResponseDTO(Integer id) {
         return construirRespuestaEmpleado(obtenerEmpleado(id));
     }
 
+
+    // Crea un empleado sin foto
     @Transactional
     public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO dto) {
         return crearEmpleado(dto, null);
     }
 
+
+    // Crea un empleado con foto
     @Transactional
     public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO dto, MultipartFile foto) {
         
@@ -129,6 +139,8 @@ public class EmpleadoService {
         return construirRespuestaEmpleado(empleado);
     }
 
+
+    // Añade la relación entre un empleado y un grupo.
     private void asociarEmpleadoAGrupo(Empleado empleado, Grupo grupo) {
         EmpleadoGrupo empleadoGrupo = new EmpleadoGrupo();
         empleadoGrupo.setEmpleado(empleado);
@@ -136,11 +148,15 @@ public class EmpleadoService {
         empleadoGrupoRepo.save(empleadoGrupo);
     }
 
+
+    // Actualiza los datos de un empleado sin foto
     @Transactional
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO dto) {
         return actualizarEmpleado(id, dto, null);
     }
 
+
+    // Actualiza los datos de un empleado con foto
     @Transactional
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO dto, MultipartFile foto) {
 
@@ -192,6 +208,8 @@ public class EmpleadoService {
         return construirRespuestaEmpleado(empleado);
     }
 
+
+    // Valida que la foto no sea utilizada
     private void borrarFotografiaAnteriorSiNoSeUsa(String ruta, Integer empleadoId) {
         if (ruta == null) return;
         boolean usadaPorOtro = empleadoRepo.findAll().stream()
@@ -199,12 +217,15 @@ public class EmpleadoService {
         if (!usadaPorOtro) almacenamientoImagenService.borrarFotografia(ruta);
     }
 
+
+    // Cambia el estado del empleado
     @Transactional
     public void modificarEstado(Integer id, EstadoDTO dto) {
         obtenerEmpleado(id).setEstado(EstadoEmpleado.valueOf(dto.estado()));
     }
 
 
+    // Recoge los datos del empleado y sus relaciones para construir el DTO de respuesta.
     private EmpleadoResponseDTO construirRespuestaEmpleado(Empleado empleado) {
 
         Persona persona = empleado.getPersona();
@@ -240,6 +261,7 @@ public class EmpleadoService {
     }
 
 
+    // Junta el nombre y los apellidos de una persona
     private String obtenerNombreCompleto(Persona persona) {
         return Stream.of(persona.getNombre(), persona.getApellido1(), persona.getApellido2())
                 .filter(Objects::nonNull)

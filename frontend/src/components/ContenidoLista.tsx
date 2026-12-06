@@ -6,6 +6,8 @@ interface Props {
   children: ReactNode;
 }
 
+
+//Componente: contenido de la tarjeta correspondiente con boton creación "Nuevo xxx"
 export function ContenidoLista({ titulo, nuevo, children }: Props) {
   return (
     <section className="contenido">

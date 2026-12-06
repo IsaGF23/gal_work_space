@@ -24,6 +24,8 @@ interface DatosFormulario {
   foto: File | null;
 }
 
+
+//Contenido: interior plantilla formulario especifico empleado
 export function FormularioEmpleado({
   grupos,
   empleado,

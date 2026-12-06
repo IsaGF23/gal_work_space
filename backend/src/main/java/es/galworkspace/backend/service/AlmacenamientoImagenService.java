@@ -22,10 +22,14 @@ public class AlmacenamientoImagenService {
 
     private final Path directorioEmpleados;
 
+    
+    // Inicializa el directorio donde se almacenarán las foto de los empleados
     public AlmacenamientoImagenService(@Value("${app.uploads.dir:uploads}") String directorioSubidas) {
         this.directorioEmpleados = Paths.get(directorioSubidas, "images", "empleados");
     }
 
+
+    // Valida la foto y la guarda con un nombre unico
     public String guardarFotografia(MultipartFile fotografia) {
         validar(fotografia);
 
@@ -44,6 +48,8 @@ public class AlmacenamientoImagenService {
         }
     }
 
+
+    // Elimina una foto
     public void borrarFotografia(String ruta) {
         if (ruta == null || !ruta.startsWith("/images/empleados/")) return;
 
@@ -55,6 +61,8 @@ public class AlmacenamientoImagenService {
         }
     }
 
+
+    // Valida el fichero de la foto
     private void validar(MultipartFile fotografia) {
         if (fotografia == null || fotografia.isEmpty()) {
             throw ApiException.bad("La fotografía no puede estar vacía.");
@@ -67,6 +75,8 @@ public class AlmacenamientoImagenService {
         }
     }
 
+
+    // Busca el primer número disponible para añadirlo al nombre de la foto
     private int siguienteNumeroDisponible() throws IOException {
         int numero = 1;
         try (var archivos = Files.list(directorioEmpleados)) {

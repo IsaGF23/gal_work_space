@@ -8,6 +8,8 @@ interface Props {
   cerrar: () => void;
 }
 
+
+//Contenido: interior plantilla formulario especifico grupo
 export function FormularioGrupo({ empleados, grupo, guardar, cerrar }: Props) {
   const [nombre, setNombre] = useState(grupo?.nombre ?? "");
   const [seleccionados, setSeleccionados] = useState<number[]>(

@@ -11,6 +11,8 @@ interface Props {
   permitirPersonales: boolean;
   onChange: (value: DestinatariosFormData) => void;
 }
+
+//Componente: muestra selección de destinatarios segun tipo tarjeta.
 export function DestinatariosForm({
   grupos,
   empleados,

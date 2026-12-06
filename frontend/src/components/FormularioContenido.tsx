@@ -8,6 +8,8 @@ interface Props {
   error?: string;
 }
 
+
+//Componente: plantilla formulario comun de las tarjetas
 export function FormularioContenido({
   titulo,
   children,
